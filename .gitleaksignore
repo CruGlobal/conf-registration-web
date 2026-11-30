@@ -1,0 +1,9 @@
+# Old findings, baselined so the secrets scan only flags new ones. None are live secrets.
+
+# AWS access key ID (not the secret key, which was encrypted) from the old Travis deploy.
+# .travis.yml was deleted in 2021, and deploys now use AWS roles.
+da601809dce3c189968b3385701ff315505c0cbe:.travis.yml:aws-access-token:39
+a6166b3dfc27e205958a642f89adfcac84133a09:.travis.yml:aws-access-token:40
+
+# Rollbar browser token from 2015. Browser tokens ship in the page, so they are public.
+ce6d570dd3de56a30bcd82033fc72e69dd6dbe1f:app/scripts/errorNotify.js:generic-api-key:2

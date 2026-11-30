@@ -1,4 +1,6 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-npx pretty-quick --staged
+# Run one task at a time so ESLint and Prettier never edit the same file at once
+yarn lint-staged --concurrent false
+yarn lint:ts
