@@ -1,6 +1,6 @@
 ## Links
 
-- Work item: <!-- Flightdeck or Jira link -->
+- Work item: <!-- Flightdeck or Jira link (required) -->
 - Spec: <!-- link to the spec, if there is one -->
 
 ## Description
