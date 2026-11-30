@@ -1,0 +1,16 @@
+name: Pull request checks
+
+on:
+  pull_request:
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Lint, typecheck, tests, Prettier and build stay in ci.yml: the shared node-ci job runs one lint script and no build.
+  security:
+    uses: CruGlobal/.github/.github/workflows/node-security.yml@v2

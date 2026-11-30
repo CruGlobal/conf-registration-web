@@ -1,3 +1,8 @@
+## Links
+
+- Work item: <!-- Flightdeck or Jira link -->
+- Spec: <!-- link to the spec, if there is one -->
+
 ## Description
 
 Please explain a bullet-point summary of the changes.
