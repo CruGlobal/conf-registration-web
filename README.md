@@ -42,6 +42,15 @@ yarn start
 
 Open [`http://localhost:9000`](http://localhost:9000) with your browser to see the result.
 
+### Git hooks
+
+`yarn` installs Git hooks that check your work before it leaves your machine:
+
+- **On commit:** ESLint and Prettier fix and check the files you staged, then TypeScript checks the whole project.
+- **On push:** all the tests run, then [gitleaks](https://github.com/gitleaks/gitleaks) scans the commits you're pushing for secrets.
+
+Install gitleaks once with `brew install gitleaks`. Without it, the push hook skips the secrets scan and prints a warning. Old findings that aren't real secrets are listed in `.gitleaksignore`.
+
 ### Development Tasks
 
 - `yarn test` to run karma tests

@@ -1,0 +1,23 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Read the pushed refs before the tests run, so nothing the tests start can consume them
+refs=$(cat)
+
+yarn test --silent
+
+if command -v gitleaks >/dev/null 2>&1; then
+  zero=0000000000000000000000000000000000000000
+  printf '%s\n' "$refs" | while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "$local_sha" ] && continue
+    [ "$local_sha" = "$zero" ] && continue
+    if [ "$remote_sha" = "$zero" ]; then
+      range="$local_sha --not --remotes"
+    else
+      range="$remote_sha..$local_sha"
+    fi
+    gitleaks git --no-banner --redact --log-opts="$range" . || exit 1
+  done || exit 1
+else
+  echo "gitleaks not installed, skipping secrets scan (brew install gitleaks)"
+fi

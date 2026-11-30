@@ -109,7 +109,7 @@ Report each bold group below in `### Rule Checklist Results` as well.
 **Commands and hygiene**
 
 - [ ] These pass, since CI runs each one: `yarn lint` (`eslint '@(app|test)/**/*.{js,ts,tsx}' --max-warnings=0`, so warnings fail too), `yarn lint:ts` (`tsc`), `yarn prettier:check`, `yarn test` (`karma start && jest`), and `yarn build`
-- [ ] Prettier style is single quotes and trailing commas (`.prettierrc.js`), HTML templates included; Husky runs `npx pretty-quick --staged` on commit. `types/`, `__tests__/`, and `pages/` are outside the `yarn lint` and `yarn prettier:check` globs, so read changes there with extra care
+- [ ] Prettier style is single quotes and trailing commas (`.prettierrc.js`), HTML templates included; on commit, Husky runs lint-staged (ESLint and Prettier on staged files) and `yarn lint:ts`, and on push, `yarn test` and gitleaks. `types/`, `__tests__/`, and `pages/` are outside the `yarn lint` and `yarn prettier:check` globs, so read changes there with extra care
 - [ ] No `console.*` (`no-console` is an error, and only `test/spec/mockHttpBackend.spec.js` turns it off); errors go to Rollbar or `error.errorFromResponse`. New ESLint disables are single-line and name the rule (`// eslint-disable-next-line angular/on-watch` in `app_enforceAuth.js`)
 - [ ] yarn 4 only (`"packageManager": "yarn@4.7.0"`, CI runs `yarn install --immutable`): `yarn.lock` changes match `package.json` changes, and there is no `package-lock.json`
 
