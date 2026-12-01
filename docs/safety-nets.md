@@ -1,0 +1,87 @@
+# Safety nets: alerts, rollback, smoke test
+
+What catches a bad deploy, who hears about it, and how to undo it.
+
+## How a change ships
+
+ERT is on Pipeline v2. Merging to `master` deploys nothing.
+
+1. Every night at 05:00 UTC, the **Pipeline v2** workflow builds the tip of `master` into a candidate, like `candidate-2026-12-01-10006`.
+2. cru-deploy puts that candidate on stage (https://stage.eventregistrationtool.com).
+3. A person on the production `developers` list in cru-terraform (`applications/conf-registration-web/prod/locals.tf`) promotes it with `cru app promote -n conf-registration-web`. That makes it a release, like `release-2026-11-17-10003`.
+
+To build sooner than tonight, run **Pipeline v2** from the Actions tab. `cru app deploys -n conf-registration-web` lists every stage deploy, promote and rollback.
+
+## Who gets told
+
+| What breaks                                    | What notices                                                             | Who hears                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| A new error, or an old one comes back, on prod | Flightdeck alert rules `New production errors`, `Production regressions` | Slack `#fd-ert`                                                                                                       |
+| eventregistrationtool.com is down              | Datadog synthetic `ERT`, every minute                                    | PagerDuty `ERT`, after 5 minutes down                                                                                 |
+| A PR breaks the site                           | GitHub check `Preview smoke test` on the PR                              | The PR's author, as a failed check                                                                                    |
+| A stage deploy breaks the site                 | GitHub workflow `Stage smoke test`                                       | The run's actor, by GitHub email. For the nightly build that's whoever last changed its schedule in `pipeline-v2.yml` |
+
+Errors go to Flightdeck ([ERTWEB](https://flightdeck.cru.org/cru/projects/ERTWEB)) through `app/scripts/errorNotify.js`, tagged `production` or `staging` by hostname. A developer looks through them and turns the ones worth fixing into work items. There is no self-healing agent on ERT ([K5](https://flightdeck.cru.org/cru/projects/AIGS/pages/140)).
+
+The alert rules are in cru-terraform at `applications/conf-registration-web/flightdeck.tf` and the synthetic is in `synthetics.tf`. Change who gets told there, not in the Flightdeck or Datadog UI.
+
+## Check the alert path
+
+Run this after changing an alert rule, the Slack channel or `errorNotify.js`.
+
+1. Open https://stage.eventregistrationtool.com.
+2. In the browser console run `setTimeout(() => { throw new Error('Safety net test') })`.
+3. Within 5 minutes the error shows in ERTWEB under the `staging` environment, and an alert posts to `#fd-ert`.
+
+Step 3's Slack alert needs a stage alert rule, which isn't added yet. Until then, check ERTWEB for the error.
+
+## Smoke tests
+
+`scripts/smoke-test.sh` checks a deployed copy of the site:
+
+- the home page loads and starts the Angular app
+- the vendor and app JavaScript bundles load
+- a page route like `/eventDashboard` loads, not a 404
+- the stage API answers and offers Google sign-in
+
+It stops before signing in because CI has no test account. It runs in two places.
+
+**On each PR's preview.** `.github/workflows/preview-smoke-test.yml` waits for the Netlify deploy preview to be ready, then checks it. A PR that breaks the site fails here, before it merges. Previews use the stage API, so if that API is down the check warns instead of failing the PR.
+
+**On stage after each deploy.** `.github/workflows/stage-smoke-test.yml` runs after every successful **Pipeline v2** run. It waits for stage to serve the commit that was built (the `x-amz-meta-cru-sha` header on `index.html`), then checks it. This catches what a preview can't, like a problem in the Pipeline v2 build or the stage bucket. Run it from the Actions tab to check whatever stage serves now.
+
+To run it locally against stage or a preview:
+
+```bash
+scripts/smoke-test.sh
+scripts/smoke-test.sh "" https://deploy-preview-<PR number>--eventregistrationtool.netlify.app
+```
+
+## Roll back
+
+### Production
+
+Put the last good release back. Every release is kept, so this takes minutes and you don't need to revert code first.
+
+```bash
+cru app deploys -n conf-registration-web --env production
+cru app rollback -n conf-registration-web <release>
+```
+
+`<release>` is the full tag or just its number, like `10003`. It opens an Okta sign-in, and only people on the production `developers` list can run it. Files only the newer release had stay in the bucket, but the older page doesn't link to them.
+
+`master` still has the bad commit, so revert it next or the next promote ships it again.
+
+### Stage
+
+There is no rollback command for stage. Stage gets the next candidate when Pipeline v2 runs. To fix stage:
+
+1. Revert the bad commit on a branch (`git revert <commit>` for a squash merge, or `git revert -m 1 <merge commit>` for a merge commit) and open a PR.
+2. Once it merges, run **Pipeline v2** from the Actions tab. The smoke test runs after it.
+
+To put an older candidate back on stage without a new build, ask DevOps to run **Deploy Candidate (v2)** in cru-deploy.
+
+## Drill log
+
+| Date | Env | What | Time to roll back | Notes |
+| ---- | --- | ---- | ----------------- | ----- |
