@@ -1,24 +1,28 @@
 # Only one-way-door paths need a code owner; there is no * line, so the rest can merge on the agent-review approval.
 # pr-guard also labels PRs one-way-door from these paths; keep CLAUDE.md and human_approval in .claude/review/config.yml in sync.
 
-# Cards (calls cru-payments) and the settings that pick the gateway and production TSYS
+# Cards (calls cru-payments) and the settings that pick the gateway, production TSYS and the auth interceptors
 /app/scripts/services/payment.js                                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/directives/payment/                                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/features/eventDetails/paymentOptions.html                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/utils/hostEnvironment.ts                           @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/utils/hostnames.json                               @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/app.config.js                                      @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 
-# Refunds and admin payments
+# Refunds, admin payments and the cash/check report lock
 /app/features/paymentModal/                                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/features/paymentApproval/                                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/hooks/usePaymentsModal.ts                          @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/paymentReportService.js                   @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/features/paymentCashCheckReport/                           @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 
-# Staff account transfers and journal uploads
+# Staff account transfers, the staff account search that fills in the account number, and journal uploads
 /app/scripts/services/staffAccountService.js                    @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/services/journalUploadService.ts                   @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/components/JournalUploadPage/                      @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/features/journalUploadReview/                              @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/hooks/useAccountTransfers.ts                       @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/directives/staffAccountSearch/                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 
 # Promo codes and promo reports
 /app/scripts/directives/promotion/                              @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009

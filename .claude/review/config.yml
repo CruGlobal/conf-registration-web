@@ -581,21 +581,25 @@ human_approval:
   paths:
     # The same paths as .github/CODEOWNERS, so the bot never approves a one-way-door PR.
     # Change both files together.
-    # Cards (calls cru-payments) and the settings that pick the gateway and production TSYS
+    # Cards (calls cru-payments) and the settings that pick the gateway, production TSYS and the auth interceptors
     - 'app/scripts/services/payment.js'
     - 'app/scripts/directives/payment/**'
     - 'app/features/eventDetails/paymentOptions.html'
     - 'app/scripts/utils/{hostEnvironment.ts,hostnames.json}'
-    # Refunds and admin payments
+    - 'app/scripts/app.config.js'
+    # Refunds, admin payments and the cash/check report lock
     - 'app/features/paymentModal/**'
     - 'app/features/paymentApproval/**'
     - 'app/scripts/hooks/usePaymentsModal.ts'
-    # Staff account transfers and journal uploads
+    - 'app/scripts/services/paymentReportService.js'
+    - 'app/features/paymentCashCheckReport/**'
+    # Staff account transfers, the staff account search that fills in the account number, and journal uploads
     - 'app/scripts/services/staffAccountService.js'
     - 'app/scripts/services/journalUploadService.ts'
     - 'app/scripts/components/JournalUploadPage/**'
     - 'app/features/journalUploadReview/**'
     - 'app/scripts/hooks/useAccountTransfers.ts'
+    - 'app/scripts/directives/staffAccountSearch/**'
     # Promo codes and promo reports
     - 'app/scripts/directives/promotion/**'
     - 'app/scripts/services/globalPromotionService.ts'

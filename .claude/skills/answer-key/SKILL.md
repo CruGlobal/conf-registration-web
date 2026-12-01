@@ -19,7 +19,7 @@ a new branch answer-key/<KEY>, then switch back, so the builder never sees them.
    - no class, method or helper names, unless the spec fixes them
    - for layout, test the spec's rules, not exact pixel positions
 4. Put them in their own folder named for the ticket, where the test runner
-   finds it, for example src/answer-key/<KEY>/. Check the folder and file names
+   finds it: app/scripts/answer-key/<KEY>/ (see CLAUDE.md). Check the folder and file names
    don't trip the repo's own checks (linters, scanners, tests that search file
    names or contents).
 5. Run them. They must fail because the feature is missing, not because of

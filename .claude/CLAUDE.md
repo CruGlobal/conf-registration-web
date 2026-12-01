@@ -154,9 +154,9 @@ A mistake here moves money, touches card data, or breaks sign-in, and can't be c
 
 `.github/CODEOWNERS` holds the exact paths. A path is a one-way door when CODEOWNERS gives it an owner; the two lines with no owner at the end are carve-outs. pr-guard reads it to set the one-way-door label. `human_approval` in `.claude/review/config.yml` lists the same paths so the agent-review bot never approves these PRs. Add or remove a path in both files together, not here. The list covers:
 
-- Cards: the cru-payments calls, the card form, the payment options setting and the files that pick production TSYS
-- Refunds and admin payments
-- Staff account transfers and journal uploads
+- Cards: the cru-payments calls, the card form, the payment options setting and the files that pick production TSYS (`app.config.js` also registers the auth interceptors)
+- Refunds, admin payments and the cash/check report lock, which marks payments as reported to finance
+- Staff account transfers, the staff account search that fills in the account number, and journal uploads
 - Promo codes and promo reports, which save discount amounts and accounting codes
 - Checkout: `reviewRegistration.controller.js` charges the card and saves the promo list
 - Login and the auth interceptors
