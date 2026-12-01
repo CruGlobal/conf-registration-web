@@ -159,7 +159,7 @@ A mistake here moves money, touches card data, or breaks sign-in, and can't be c
 - Staff account transfers, the staff account search that fills in the account number, and journal uploads
 - Promo codes and promo reports, which save discount amounts and accounting codes
 - Checkout: `reviewRegistration.controller.js` charges the card and saves the promo list
-- Login, the auth interceptors and `httpUrlInterceptor.js`, which decides which hosts get the login token
+- Login, Google sign-in, the auth interceptors and `httpUrlInterceptor.js`, which decides which hosts get the login token
 - Error reporting, build and deploy config where secrets are in reach
 - The guardrail files: CI, hooks, Claude config, CLAUDE.md, the gitleaks ignore list and the ESLint config
 

@@ -615,7 +615,9 @@ human_approval:
     - 'app/scripts/services/httpUrlInterceptor.js'
     - 'app/scripts/services/unauthorizedInterceptor.js'
     - 'app/scripts/services/loginDialog.js'
+    - 'app/scripts/services/loginDialog.html'
     - 'app/scripts/services/logout.js'
+    - 'app/scripts/components/GoogleLogin/**'
     # Error reporting, build and deploy, where secrets are in reach
     - 'app/scripts/errorNotify.js'
     - 'build.sh'
