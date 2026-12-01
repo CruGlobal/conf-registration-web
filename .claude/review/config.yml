@@ -579,24 +579,70 @@ reviews_run: local
 # unless the repo sets it; both keys are optional (always defaults to false, paths to []).
 human_approval:
   paths:
-    # Card data: TSYS tokenization, the card form, the admin card path, the gateway setting,
-    # and the files that decide which hosts get the production API and production TSYS.
+    # The same paths as .github/CODEOWNERS, so the bot never approves a one-way-door PR.
+    # Change both files together.
+    # Cards (calls cru-payments) and the settings that pick the gateway, production TSYS and the auth interceptors
     - 'app/scripts/services/payment.js'
     - 'app/scripts/directives/payment/**'
     - 'app/features/eventDetails/paymentOptions.html'
-    - 'app/features/paymentModal/paymentModal.controller.js'
     - 'app/scripts/utils/{hostEnvironment.ts,hostnames.json}'
-    # CI, build and deploy, and the review harness itself. A writer can post their own
-    # report, so without these a change that weakens review or deploy could be bot-approved.
-    - '.github/workflows/**'
-    - 'webpack.config.js'
+    - 'app/scripts/app.config.js'
+    # Refunds, admin payments and the cash/check report lock
+    - 'app/features/paymentModal/**'
+    - 'app/features/paymentApproval/**'
+    - 'app/scripts/hooks/usePaymentsModal.ts'
+    - 'app/scripts/services/paymentReportService.js'
+    - 'app/features/paymentCashCheckReport/**'
+    # Staff account transfers, the staff account search that fills in the account number, and journal uploads
+    - 'app/scripts/services/staffAccountService.js'
+    - 'app/scripts/services/journalUploadService.ts'
+    - 'app/scripts/components/JournalUploadPage/**'
+    - 'app/features/journalUploadReview/**'
+    - 'app/scripts/hooks/useAccountTransfers.ts'
+    - 'app/scripts/directives/staffAccountSearch/**'
+    # Promo codes and promo reports
+    - 'app/scripts/directives/promotion/**'
+    - 'app/scripts/services/globalPromotionService.ts'
+    - 'app/features/globalPromotions/**'
+    - 'app/scripts/services/promoReportService.ts'
+    - 'app/scripts/components/PromoUploadPage/**'
+    - 'app/scripts/hooks/usePromoRegistrationList.ts'
+    # Checkout: charges the card, double-charge guard, promo list PUT
+    - 'app/features/reviewRegistration/reviewRegistration.controller.js'
+    # Login
+    - 'app/scripts/app_enforceAuth.js'
+    - 'app/scripts/services/authorizationInterceptor.js'
+    - 'app/scripts/services/httpUrlInterceptor.js'
+    - 'app/scripts/services/unauthorizedInterceptor.js'
+    - 'app/scripts/services/loginDialog.js'
+    - 'app/scripts/services/loginDialog.html'
+    - 'app/scripts/services/logout.js'
+    - 'app/scripts/components/GoogleLogin/**'
+    # Error reporting, build and deploy, where secrets are in reach
+    - 'app/scripts/errorNotify.js'
+    - 'build.sh'
     - 'Dockerfile'
     - '.dockerignore'
-    - 'build.sh'
-    - '.claude/settings.json'
-    - '.claude/review/config.yml'
-    - '.claude/review/learnings/learnings.yml'
-    - '.claude/review/static/**'
+    - 'webpack.config.js'
+    - '.yarnrc.yml'
+    # Guardrail files. A writer can post their own report, so without these a change that
+    # weakens review or deploy could be bot-approved.
+    - '.github/**'
+    - '.husky/**'
+    - '**/CLAUDE.md'
+    - '**/AGENTS.md'
+    - '.gitleaksignore'
+    - '.gitleaks.toml'
+    - '.eslintrc*'
+    # All of .claude except the review's outcome logs, as in CODEOWNERS. A bare * also
+    # matches subfolders, so each level names what it skips with !( ).
+    - '.claude/!(review)'
+    - '.claude/!(review)/**'
+    - '.claude/review/!(learnings)'
+    - '.claude/review/!(learnings)/**'
+    - '.claude/review/learnings/!(feedback|feedback.jsonl)'
+    - '.claude/review/learnings/!(feedback)/**'
+    - '.claude/review/learnings/feedback/**/!(*.jsonl)'
 
 # Reports approve by default (`advisory`). Set `shadow` to post advice only; the
 # review workflow refuses a caller whose rollout_mode disagrees with this value,
