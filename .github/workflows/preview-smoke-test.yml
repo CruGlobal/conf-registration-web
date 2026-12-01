@@ -31,9 +31,10 @@ jobs:
           context="netlify/eventregistrationtool/deploy-preview"
           deadline=$((SECONDS + 1500))
           while true; do
-            # Statuses come newest first, so the first match is the current one.
+            # Statuses come newest first, so the first match is the current one. A failed call
+            # (rate limit, GitHub error) tries again on the next pass instead of failing the check.
             status="$(gh api "repos/${REPO}/commits/${SHA}/statuses?per_page=100" \
-              --jq "[.[] | select(.context == \"${context}\")][0] | \"\(.state) \(.target_url)\"")"
+              --jq "[.[] | select(.context == \"${context}\")][0] | \"\(.state) \(.target_url)\"" || true)"
             state="${status%% *}"
             url="${status#* }"
             case "${state}" in

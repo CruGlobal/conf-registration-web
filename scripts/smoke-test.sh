@@ -33,7 +33,6 @@ served_sha() {
 if [[ -n "${SHA}" ]]; then
   echo "Waiting up to ${WAIT_SECONDS}s for ${SITE} to serve ${SHA}"
   deadline=$((SECONDS + WAIT_SECONDS))
-  live=""
   while true; do
     live="$(served_sha || true)"
     [[ "${live}" == "${SHA}" ]] && break

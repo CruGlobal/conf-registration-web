@@ -8,7 +8,7 @@ ERT is on Pipeline v2. Merging to `master` deploys nothing.
 
 1. Every night at 05:00 UTC, the **Pipeline v2** workflow builds the tip of `master` into a candidate, like `candidate-2026-12-01-10006`.
 2. cru-deploy puts that candidate on stage (https://stage.eventregistrationtool.com).
-3. A person on the production `developers` list in cru-terraform (`applications/conf-registration-web/prod/locals.tf`) promotes it with `cru app promote -n conf-registration-web`. That makes it a release, like `release-2026-11-17-10003`.
+3. A person on the production `developers` list in cru-terraform (`applications/conf-registration-web/prod/locals.tf`) promotes it with `cru app promote -n conf-registration-web`. That makes it a release, like `release-2026-11-17-10003`. Before you promote, check that the latest **Stage smoke test** run in the Actions tab passed, since a failed nightly run only emails one person.
 
 To build sooner than tonight, run **Pipeline v2** from the Actions tab. `cru app deploys -n conf-registration-web` lists every stage deploy, promote and rollback.
 
