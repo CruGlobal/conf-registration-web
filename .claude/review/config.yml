@@ -612,6 +612,7 @@ human_approval:
     # Login
     - 'app/scripts/app_enforceAuth.js'
     - 'app/scripts/services/authorizationInterceptor.js'
+    - 'app/scripts/services/httpUrlInterceptor.js'
     - 'app/scripts/services/unauthorizedInterceptor.js'
     - 'app/scripts/services/loginDialog.js'
     - 'app/scripts/services/logout.js'

@@ -38,6 +38,7 @@
 # Login
 /app/scripts/app_enforceAuth.js                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/services/authorizationInterceptor.js               @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/httpUrlInterceptor.js                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/services/unauthorizedInterceptor.js                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/services/loginDialog.js                            @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
 /app/scripts/services/logout.js                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
