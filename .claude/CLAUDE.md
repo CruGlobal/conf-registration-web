@@ -2,7 +2,20 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Commands
+## Stack and commands
+
+AngularJS 1.8 with React 18 components bridged in, Webpack 5, Karma for AngularJS specs and Jest for React and TypeScript. Node and Yarn 4 versions are in `.tool-versions` and `.yarnrc.yml`. Use Yarn, never npm.
+
+- Test one Jest file: `yarn jest app/scripts/hooks/useWatch.test.ts`
+- Test one Karma spec: Karma always loads every spec through `test/all-tests.spec.js`, so focus one with `fdescribe` while you work and remove it before you commit
+
+**Preflight:** `yarn install --immutable && yarn lint:ts && yarn jest app/scripts/hooks/useWatch.test.ts`. If that passes, the box can build and test.
+
+**Demo data:** there is no local database. `yarn start` talks to the staging API, so walk features with a staging account and a staging event. Ask the developer for one; never create or guess one.
+
+**Full suite on a PR:** the CI workflow runs every test on every PR. Nothing to turn on.
+
+**Hooks:** pre-commit runs lint-staged and the typecheck. Pre-push runs the full test suite and gitleaks. Do not skip them with `--no-verify`.
 
 ### Core Development
 
@@ -124,3 +137,38 @@ Environment-specific settings in `app.config.js`:
 - **Jest + Testing Library** for React components and TypeScript code
 - Coverage collection configured for TypeScript files
 - Test files: `*.spec.js` (Karma) and `*.test.ts/tsx` (Jest)
+
+## Agent workflow
+
+`/spec`, then `/answer-key`, then `/implement`, then `/pr`. The skills are in `.claude/skills/`.
+
+- The builder never writes the tests it is graded by. The checker writes the unit tests and reviews; it never writes app code.
+- Answer-key tests live in `app/scripts/answer-key/<KEY>/`, where both Karma (`*.spec.js`) and Jest (`*.test.ts(x)`) find them. Never special-case inputs to make tests pass. Once the build starts, nobody edits an answer key without the developer's OK.
+- The session commits.
+- At each step, post one line: what is done, what is next.
+- `/pr` runs `/agent-review:yolo-review` once the PR is up (config is in `.claude/review/`). The bot's approval lets a two-way-door PR merge on green.
+
+## One-way-door paths
+
+A mistake here moves money, touches card data, or breaks sign-in, and can't be cleanly undone. Work that touches these uses the stricter setup in `.claude/skills/implement/SKILL.md`, and a code owner must approve the PR.
+
+`.github/CODEOWNERS` holds the exact paths. A path is a one-way door when CODEOWNERS gives it an owner; the two lines with no owner at the end are carve-outs. pr-guard reads it to set the one-way-door label. `human_approval` in `.claude/review/config.yml` lists the same paths so the agent-review bot never approves these PRs. Add or remove a path in both files together, not here. The list covers:
+
+- Cards: the cru-payments calls, the card form, the payment options setting and the files that pick production TSYS
+- Refunds and admin payments
+- Staff account transfers and journal uploads
+- Promo codes and promo reports, which save discount amounts and accounting codes
+- Checkout: `reviewRegistration.controller.js` charges the card and saves the promo list
+- Login and the auth interceptors
+- Error reporting, build and deploy config where secrets are in reach
+- The guardrail files: CI, hooks, Claude config, CLAUDE.md, the gitleaks ignore list and the ESLint config
+
+Tests follow their folder: a test inside an owned folder is a one-way door too. A test next to a single owned file is not, unless CODEOWNERS lists it.
+
+## Do-not-touch list
+
+- `yarn.lock` and `.yarn/releases/`: change them only through `yarn add`, `yarn remove` or `yarn up`.
+- `languages/ert.pot`: made by `yarn angular-gettext-extract`. Change the strings in the code and regenerate.
+- `.gitleaksignore` and `npmAuditIgnoreAdvisories` in `.yarnrc.yml`: never add entries to hide a new secret or a new advisory.
+- `dist/` and `coverage/`: built output.
+- `.env` files: never commit them.

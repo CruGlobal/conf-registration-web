@@ -1,0 +1,61 @@
+# Only one-way-door paths need a code owner; there is no * line, so the rest can merge on the agent-review approval.
+# pr-guard also labels PRs one-way-door from these paths; keep CLAUDE.md and human_approval in .claude/review/config.yml in sync.
+
+# Cards (calls cru-payments) and the settings that pick the gateway and production TSYS
+/app/scripts/services/payment.js                                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/directives/payment/                                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/features/eventDetails/paymentOptions.html                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/utils/hostEnvironment.ts                           @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/utils/hostnames.json                               @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Refunds and admin payments
+/app/features/paymentModal/                                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/features/paymentApproval/                                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/hooks/usePaymentsModal.ts                          @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Staff account transfers and journal uploads
+/app/scripts/services/staffAccountService.js                    @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/journalUploadService.ts                   @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/components/JournalUploadPage/                      @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/features/journalUploadReview/                              @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/hooks/useAccountTransfers.ts                       @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Promo codes and promo reports
+/app/scripts/directives/promotion/                              @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/globalPromotionService.ts                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/features/globalPromotions/                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/promoReportService.ts                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/components/PromoUploadPage/                        @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/hooks/usePromoRegistrationList.ts                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Checkout: charges the card, double-charge guard, promo list PUT
+/app/features/reviewRegistration/reviewRegistration.controller.js   @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Login
+/app/scripts/app_enforceAuth.js                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/authorizationInterceptor.js               @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/unauthorizedInterceptor.js                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/loginDialog.js                            @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/app/scripts/services/logout.js                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Error reporting, build and deploy, where secrets are in reach
+/app/scripts/errorNotify.js                                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/build.sh                                                       @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/Dockerfile                                                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.dockerignore                                                  @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/webpack.config.js                                              @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.yarnrc.yml                                                    @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# Guardrail files
+/.github/                                                       @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.husky/                                                        @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.claude/                                                       @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+**/CLAUDE.md                                                    @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+**/AGENTS.md                                                    @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.gitleaksignore                                                @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.gitleaks.toml                                                 @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+/.eslintrc*                                                     @kegrimes @canac @wjames111 @dr-bizz @tamvu-cru @tjohnson009
+
+# agent-review's address step commits these outcome logs on PR branches; no owner, so they never make a PR one-way-door
+/.claude/review/learnings/feedback/*.jsonl
+/.claude/review/learnings/feedback.jsonl
