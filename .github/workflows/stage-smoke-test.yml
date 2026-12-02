@@ -1,0 +1,30 @@
+name: Stage smoke test
+
+on:
+  # Pipeline v2 builds the candidate here, then cru-deploy puts it on stage, so follow the build
+  # and wait for stage to serve its commit.
+  workflow_run:
+    workflows: [Pipeline v2]
+    types: [completed]
+  # By hand, it checks whatever build stage serves now.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Job level so skipped runs never join. GitHub keeps one pending run, so a burst of builds
+    # gets the newest one checked.
+    concurrency:
+      group: stage-smoke-test
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: 🔥 Smoke test stage
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: scripts/smoke-test.sh "$SHA"

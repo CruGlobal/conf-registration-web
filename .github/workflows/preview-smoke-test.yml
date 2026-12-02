@@ -1,0 +1,61 @@
+name: Preview smoke test
+
+# Runs the smoke test on each pull request's Netlify preview, so a change that breaks the site
+# fails here, before it merges and reaches stage in the nightly build.
+on:
+  pull_request:
+
+concurrency:
+  group: preview-smoke-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Netlify reports the preview as a commit status on the PR's head commit. Once it says
+      # success, its target_url is the preview's address.
+      - name: Wait for the Netlify preview
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          context="netlify/eventregistrationtool/deploy-preview"
+          deadline=$((SECONDS + 1500))
+          while true; do
+            # Statuses come newest first, so the first match is the current one. A failed call
+            # (rate limit, GitHub error) tries again on the next pass instead of failing the check.
+            status="$(gh api "repos/${REPO}/commits/${SHA}/statuses?per_page=100" \
+              --jq "[.[] | select(.context == \"${context}\")][0] | \"\(.state) \(.target_url)\"" || true)"
+            state="${status%% *}"
+            url="${status#* }"
+            case "${state}" in
+              success) break ;;
+              failure | error) echo "::error::The Netlify preview failed to build: ${url}"; exit 1 ;;
+            esac
+            if ((SECONDS >= deadline)); then
+              echo "::error::The Netlify preview was not ready after 25 minutes (status: ${state:-none})"
+              exit 1
+            fi
+            sleep 30
+          done
+          # Only send requests to this repo's own previews.
+          if [[ ! "${url}" =~ ^https://deploy-preview-[0-9]+--eventregistrationtool\.netlify\.app/?$ ]]; then
+            echo "::error::Unexpected preview address: ${url}"
+            exit 1
+          fi
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: 🔥 Smoke test the preview
+        env:
+          URL: ${{ steps.preview.outputs.url }}
+          # The preview uses the stage API, so a stage API outage warns instead of failing the PR.
+          API_CHECK: warn
+        run: scripts/smoke-test.sh "" "$URL"
