@@ -90,5 +90,3 @@ To put an older build back on stage without a new build, DevOps can run [Deploy 
 
 | Date | Env | What | Time to roll back | Notes |
 | ---- | --- | ---- | ----------------- | ----- |
-
-<!-- rollback drill test, safe to remove -->
