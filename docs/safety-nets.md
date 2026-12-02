@@ -77,12 +77,15 @@ cru app rollback -n conf-registration-web <release>
 
 ### Stage
 
-There is no rollback command for stage. Stage gets the next candidate when Pipeline v2 runs. To fix stage:
+There is no `cru` command for stage. DevOps can put an older build back:
 
-1. Revert the bad commit on a branch (`git revert <commit>` for a squash merge, or `git revert -m 1 <merge commit>` for a merge commit) and open a PR.
-2. Once it merges, run **Pipeline v2** from the Actions tab. The smoke test runs after it.
-
-To put an older candidate back on stage without a new build, ask DevOps to run **Deploy Candidate (v2)** in cru-deploy.
+1. Find the last good build: `cru app deploys -n conf-registration-web --env stage`. Builds that were never promoted are deleted after 60 days.
+2. Ask DevOps (#agentic-development-lifecycle or a Help Scout ticket) to run [Deploy Candidate (v2)](https://github.com/CruGlobal/cru-deploy/actions/workflows/deploy-candidate.yml) with:
+   - Project Name: `conf-registration-web`
+   - Candidate tag: the good build, like `candidate-2026-12-01-10006`
+   - force: checked (without it, an older build is skipped)
+3. Check stage with `scripts/smoke-test.sh`.
+4. Revert the bad commit on `master` (`git revert <commit>` for a squash merge, or `git revert -m 1 <merge commit>` for a merge commit). Otherwise the next nightly build puts the newest build back on stage.
 
 ## Drill log
 
