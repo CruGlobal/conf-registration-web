@@ -77,15 +77,14 @@ cru app rollback -n conf-registration-web <release>
 
 ### Stage
 
-There is no `cru` command for stage. DevOps can put an older build back:
+Stage always runs a build of `master`, so roll it back by taking the bad change out of `master` and building again:
 
-1. Find the last good build: `cru app deploys -n conf-registration-web --env stage`. Builds that were never promoted are deleted after 60 days.
-2. Ask DevOps (#agentic-development-lifecycle or a Help Scout ticket) to run [Deploy Candidate (v2)](https://github.com/CruGlobal/cru-deploy/actions/workflows/deploy-candidate.yml) with:
-   - Project Name: `conf-registration-web`
-   - Candidate tag: the good build, like `candidate-2026-12-01-10006`
-   - force: checked (without it, an older build is skipped)
-3. Check stage with `scripts/smoke-test.sh`.
-4. Revert the bad commit on `master` (`git revert <commit>` for a squash merge, or `git revert -m 1 <merge commit>` for a merge commit). Otherwise the next nightly build puts the newest build back on stage.
+1. Open a revert PR: `git revert <commit>` for a squash merge, or `git revert -m 1 <merge commit>` for a merge commit.
+2. Merge it to `master`.
+3. Run `cru app build -n conf-registration-web` to build `master` now instead of at the nightly build. It deploys to stage on its own. It needs push access to this repo; run `cru auth github` once first.
+4. When stage serves the new build, the **Stage smoke test** runs on its own. Check it passed, or run `scripts/smoke-test.sh`.
+
+To put an older build back on stage without a new build, DevOps can run [Deploy Candidate (v2)](https://github.com/CruGlobal/cru-deploy/actions/workflows/deploy-candidate.yml) with the older candidate tag and `force` checked. Find the tag with `cru app deploys -n conf-registration-web --env stage`. Builds that were never promoted are deleted after 60 days.
 
 ## Drill log
 
