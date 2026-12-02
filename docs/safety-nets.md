@@ -88,5 +88,6 @@ To put an older build back on stage without a new build, DevOps can run [Deploy 
 
 ## Drill log
 
-| Date | Env | What | Time to roll back | Notes |
-| ---- | --- | ---- | ----------------- | ----- |
+| Date       | Env   | What                                                                                         | Time to roll back                                                                                           | Notes                                                                                                  |
+| ---------- | ----- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2026-12-02 | stage | Merged a test line (#1025), then rolled it back with a revert PR (#1026) and `cru app build` | About 8 min from opening the revert to live on stage (21:52 to 22:00 UTC). Merge to live took about 4.5 min | The revert PR auto-merged on the agent review. The Stage smoke test passed on its own after the build. |
