@@ -17,11 +17,14 @@ To build sooner than tonight, run **Pipeline v2** from the Actions tab. `cru app
 | What breaks                                    | What notices                                                             | Who hears                                                                                                             |
 | ---------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | A new error, or an old one comes back, on prod | Flightdeck alert rules `New production errors`, `Production regressions` | Slack `#fd-ert`                                                                                                       |
+| A new error on stage                           | Flightdeck alert rule `New staging errors`                               | Slack `#fd-ert`                                                                                                       |
 | eventregistrationtool.com is down              | Datadog synthetic `ERT`, every minute                                    | PagerDuty `ERT`, after 5 minutes down                                                                                 |
 | A PR breaks the site                           | GitHub check `Preview smoke test` on the PR                              | The PR's author, as a failed check                                                                                    |
 | A stage deploy breaks the site                 | GitHub workflow `Stage smoke test`                                       | The run's actor, by GitHub email. For the nightly build that's whoever last changed its schedule in `pipeline-v2.yml` |
 
-Errors go to Flightdeck ([ERTWEB](https://flightdeck.cru.org/cru/projects/ERTWEB)) through `app/scripts/errorNotify.js`, tagged `production` or `staging` by hostname. A developer looks through them and turns the ones worth fixing into work items. There is no self-healing agent on ERT ([K5](https://flightdeck.cru.org/cru/projects/AIGS/pages/140)).
+**Owners:** the code owners in `.github/CODEOWNERS`. They watch `#fd-ert` and act on its alerts: fix the error, hand it off, or turn it into a work item.
+
+Errors go to Flightdeck ([ERTWEB](https://flightdeck.cru.org/cru/projects/ERTWEB)) through `app/scripts/errorNotify.js`, tagged `production` or `staging` by hostname. The owners look through them and turn the ones worth fixing into work items. There is no self-healing agent on ERT ([K5](https://flightdeck.cru.org/cru/projects/AIGS/pages/140)).
 
 The alert rules are in cru-terraform at `applications/conf-registration-web/flightdeck.tf` and the synthetic is in `synthetics.tf`. Change who gets told there, not in the Flightdeck or Datadog UI.
 
@@ -31,9 +34,9 @@ Run this after changing an alert rule, the Slack channel or `errorNotify.js`.
 
 1. Open https://stage.eventregistrationtool.com.
 2. In the browser console run `setTimeout(() => { throw new Error('Safety net test') })`.
-3. Within 5 minutes the error shows in ERTWEB under the `staging` environment, and an alert posts to `#fd-ert`.
+3. Within 5 minutes the error shows in ERTWEB under the `staging` environment, and `New staging errors` posts it to `#fd-ert`.
 
-Step 3's Slack alert needs a stage alert rule, which isn't added yet. Until then, check ERTWEB for the error.
+The rule fires once per new kind of error, so the same test message alerts only the first time. Add the date to the message, like `Safety net test 2026-12-02`, to make it new.
 
 ## Smoke tests
 
