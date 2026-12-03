@@ -4,6 +4,7 @@ import {
   aiaMinistryId,
 } from 'scripts/constants/ministryIds';
 import { familyLifeGtmTagId, aiaGtmTagId } from 'scripts/constants/gtmTagIds';
+import { commitPendingAnswers } from 'scripts/utils/commitPendingAnswers';
 
 angular
   .module('confRegistrationWebApp')
@@ -245,6 +246,7 @@ angular
       //save answers on route change
       $scope.$on('$routeChangeStart', function () {
         $interval.cancel(saveAnswersInterval);
+        commitPendingAnswers($scope);
         if (angular.isUndefined($scope.currentRegistrant)) {
           return;
         }
@@ -258,6 +260,7 @@ angular
       });
 
       $scope.goToNext = function () {
+        commitPendingAnswers($scope);
         saveAllAnswers().then(() => {
           var nextPage = $scope.nextPage();
           if (angular.isDefined(nextPage)) {
@@ -276,6 +279,7 @@ angular
       };
 
       $scope.previousPage = function () {
+        commitPendingAnswers($scope);
         saveAllAnswers().then(() => {
           var visiblePageArray = _.filter($scope.validPages, function (page) {
             return $scope.pageIsVisible(page);
@@ -305,6 +309,7 @@ angular
       };
 
       $scope.reviewRegistration = function () {
+        commitPendingAnswers($scope);
         if (angular.isUndefined($scope.currentRegistrant)) {
           $location
             .path('/reviewRegistration/' + conference.id)
@@ -360,6 +365,12 @@ angular
           pageId,
         );
         return !invalidBlocks.length;
+      };
+
+      // The one rule for moving on: used by the Continue button's disabled
+      // state and by the page form's submit (Enter key).
+      $scope.canGoToNext = function (pageId) {
+        return !$scope.savingAnswers && $scope.pageIsValid(pageId);
       };
 
       $scope.startOver = function () {
