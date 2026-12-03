@@ -71,6 +71,11 @@ answers before `saveAllAnswers()` decides what to save:
 5. **Radio question and ethnicity question custom timers** (`blocks.js`): each
    gets a way to apply its waiting value at once and cancel its timer. Steps 1
    to 4 trigger it before they save.
+6. **Admin Edit Registrant popup** (`editRegistrationModal.controller.js`,
+   opened from the event's registrations list): Save and "Save & Set as
+   Completed" run from a click, so they hand over waiting values (form fields
+   and the radio and ethnicity timers) before deciding what changed. Added
+   during the build after the developer asked for it in this PR.
 
 How the controller reaches the page form and the custom timers (a form name, a
 scope event, a shared helper) is the builder's call. It must work for nested
@@ -83,9 +88,6 @@ forms like the address question's `ng-form`.
   is still in its wait. That is a small annoyance, not lost data.
 - The 15-second auto-save and saving when the browser tab is closed or
   refreshed.
-- The admin "edit registration" screens that reuse the same question blocks.
-  If the builder sees the same bug there, note it in the PR for a follow-up
-  ticket.
 - `app/features/reviewRegistration/reviewRegistration.controller.js`. It is a
   one-way-door file (checkout). Do not change it.
 
@@ -119,13 +121,17 @@ it says preview.
     `PUT answers` requests.
 12. While a registrant is still typing, values still wait before they are
     passed along, the same as today.
+13. In the admin Edit Registrant popup, typing a new value (or picking a radio
+    or ethnicity choice) and clicking Save before the wait ends sends the new
+    value. The same is true for "Save & Set as Completed".
 
 ## Risky
 
 No. The change touches `app/scripts/directives/page/pageRegistration.html`,
 `app/features/registration/registration.controller.js`,
-`app/features/registration/registration.html` and
-`app/scripts/directives/blocks/blocks.js`. None of them is in
+`app/features/registration/registration.html`,
+`app/scripts/directives/blocks/blocks.js` and
+`app/features/editRegistrationModal/editRegistrationModal.controller.js`. None of them is in
 `.github/CODEOWNERS`, so this is a two-way door. It must not touch
 `reviewRegistration.controller.js` or any other path that CODEOWNERS gives an
 owner. If the build needs one of those, stop and ask.
