@@ -12,8 +12,8 @@ disable-model-invocation: true
 4. Title: "<KEY> <what changed>", plain words, 80 characters or less.
 5. Fill every section of .github/PULL_REQUEST_TEMPLATE.md. Link the spec and
    the plan. List the review's nits and anything left open. Say the answer-key
-   folder is deleted before the review. Say only what the diff and the spec
-   show.
+   folder will be deleted before the review. Say only what the diff and the
+   spec show.
 6. Push. If the branch has an open PR, update its title and body. If not, open
    one with gh pr create --draft. Netlify builds a deploy preview for every PR
    on the stage API, so the developer can walk the feature there. Make sure the
