@@ -10,29 +10,32 @@ import registrationTemplate from 'features/registration/registration.html';
 // registrant would, and check what is sent to the API and where the page goes.
 // They never let the question boxes' wait timers run out before the click.
 describe('Answer key EVENT-925: save every answer before the page moves on', () => {
-  const conferenceId = 'a925c0f0-0000-4000-8000-000000000001';
-  const registrationId = 'a925c0f0-0000-4000-8000-000000000002';
-  const registrantId = 'a925c0f0-0000-4000-8000-000000000003';
-  const otherRegistrantId = 'a925c0f0-0000-4000-8000-000000000004';
-  const registrantTypeId = 'a925c0f0-0000-4000-8000-000000000005';
-  const page1Id = 'a925c0f0-0000-4000-8000-0000000000a1';
-  const page2Id = 'a925c0f0-0000-4000-8000-0000000000a2';
+  // Ids get a random part on every run, so no build can special-case them.
+  const run = Math.random().toString(16).slice(2, 10).padEnd(8, '0');
+  const id = (n) => `${run}-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const conferenceId = id(1);
+  const registrationId = id(2);
+  const registrantId = id(3);
+  const otherRegistrantId = id(4);
+  const registrantTypeId = id(5);
+  const page1Id = id(11);
+  const page2Id = id(12);
 
   const blockIds = {
-    textarea: 'a925c0f0-0000-4000-8000-0000000000b1',
-    name: 'a925c0f0-0000-4000-8000-0000000000b2',
-    radio: 'a925c0f0-0000-4000-8000-0000000000b3',
-    ethnicity: 'a925c0f0-0000-4000-8000-0000000000b4',
-    address: 'a925c0f0-0000-4000-8000-0000000000b5',
-    page2Text: 'a925c0f0-0000-4000-8000-0000000000b6',
+    textarea: id(21),
+    name: id(22),
+    radio: id(23),
+    ethnicity: id(24),
+    address: id(25),
+    page2Text: id(26),
   };
   const answerIds = {
-    textarea: 'a925c0f0-0000-4000-8000-0000000000c1',
-    name: 'a925c0f0-0000-4000-8000-0000000000c2',
-    radio: 'a925c0f0-0000-4000-8000-0000000000c3',
-    ethnicity: 'a925c0f0-0000-4000-8000-0000000000c4',
-    address: 'a925c0f0-0000-4000-8000-0000000000c5',
-    page2Text: 'a925c0f0-0000-4000-8000-0000000000c6',
+    textarea: id(31),
+    name: id(32),
+    radio: id(33),
+    ethnicity: id(34),
+    address: id(35),
+    page2Text: id(36),
   };
 
   const block = (id, pageId, type, position, extra = {}) => ({
@@ -342,6 +345,25 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
 
   const savesFor = (key) => puts.filter((p) => p.id === answerIds[key]);
 
+  const answerValue = (key) =>
+    scope.currentRegistration.registrants[0].answers.find(
+      (a) => a.blockId === blockIds[key],
+    ).value;
+
+  // The choice's own label, without its description or price
+  const choiceLabel = (input) =>
+    input.parentElement.querySelector('strong').textContent.trim();
+
+  const pickRadio = (key, text) => {
+    const choice = Array.from(
+      blockElement(key).querySelectorAll('input[type="radio"]'),
+    ).find((input) => choiceLabel(input) === text);
+    if (!choice) {
+      throw new Error(`The ${key} question has no choice ${text}`);
+    }
+    choice.click();
+  };
+
   const expectSavedBeforeLeaving = (key, expectedValue) => {
     const saves = savesFor(key);
 
@@ -360,7 +382,11 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
       flushHttp();
 
       expectSavedBeforeLeaving('textarea', 'new text');
-
+      // Only what changed is sent
+      expect(savesFor('name').length).toBe(0);
+      expect(savesFor('radio').length).toBe(0);
+      expect(savesFor('ethnicity').length).toBe(0);
+      expect(savesFor('address').length).toBe(0);
       expect($location.path()).toBe(page2Path);
     });
 
@@ -388,10 +414,7 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
     });
 
     it('saves a radio choice picked just before Continue (criterion 6)', () => {
-      const blue = Array.from(
-        blockElement('radio').querySelectorAll('input[type="radio"]'),
-      ).find((input) => input.parentElement.textContent.includes('Blue'));
-      blue.click();
+      pickRadio('radio', 'Blue');
       continueButton().click();
       flushHttp();
 
@@ -414,11 +437,12 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
     });
 
     it('saves an ethnicity choice picked just before Continue (criterion 7)', () => {
+      // An ethnicity choice saves the text it shows
       const firstChoice = blockElement('ethnicity').querySelector(
         'input[type="radio"]',
       );
-      const choiceText = firstChoice.parentElement.textContent.trim();
-      firstChoice.click();
+      const choiceText = choiceLabel(firstChoice);
+      pickRadio('ethnicity', choiceText);
       continueButton().click();
       flushHttp();
 
@@ -445,11 +469,12 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
     });
 
     it('saves each change once, even after the waits would have ended (criterion 9)', () => {
+      let pageMoves = 0;
+      const stopCounting = $rootScope.$on('$locationChangeStart', () => {
+        pageMoves += 1;
+      });
       typeInto(field(`#block-input-${blockIds.textarea}`), 'once');
-      const blue = Array.from(
-        blockElement('radio').querySelectorAll('input[type="radio"]'),
-      ).find((input) => input.parentElement.textContent.includes('Blue'));
-      blue.click();
+      pickRadio('radio', 'Blue');
       continueButton().click();
       flushHttp();
       // Let every wait timer run out, then send anything they queued
@@ -458,9 +483,14 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
 
       expect(savesFor('textarea').length).toBe(1);
       expect(savesFor('radio').length).toBe(1);
+      stopCounting();
+
+      expect(pageMoves).toBe(1);
       expect($location.path()).toBe(page2Path);
     });
 
+    // A browser does not submit on Enter when the submit button is disabled,
+    // and a test cannot press a real Enter key, so this covers the click.
     it('does not save or move on when Continue is disabled (criterion 10)', () => {
       element.remove();
       scope.$destroy();
@@ -539,10 +569,7 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
     });
 
     it('saves a radio choice picked just before Go Back (criterion 3)', () => {
-      const blue = Array.from(
-        blockElement('radio').querySelectorAll('input[type="radio"]'),
-      ).find((input) => input.parentElement.textContent.includes('Blue'));
-      blue.click();
+      pickRadio('radio', 'Blue');
       goBackButton().click();
       flushHttp();
 
@@ -562,6 +589,16 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
 
       expect($location.path()).toBe(`/reviewRegistration/${conferenceId}`);
     });
+
+    it('saves a radio choice picked just before Review Registration (criterion 4)', () => {
+      pickRadio('radio', 'Blue');
+      reviewRegistrationButton().click();
+      flushHttp();
+
+      expectSavedBeforeLeaving('radio', 'Blue');
+
+      expect($location.path()).toBe(`/reviewRegistration/${conferenceId}`);
+    });
   });
 
   describe('Leaving through a route change, like a sidebar registrant link', () => {
@@ -577,10 +614,7 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
     });
 
     it('saves a radio choice picked just before the route changes (criterion 5)', () => {
-      const blue = Array.from(
-        blockElement('radio').querySelectorAll('input[type="radio"]'),
-      ).find((input) => input.parentElement.textContent.includes('Blue'));
-      blue.click();
+      pickRadio('radio', 'Blue');
       startRouteChange();
       flushHttp();
 
@@ -625,35 +659,63 @@ describe('Answer key EVENT-925: save every answer before the page moves on', () 
   describe('while the registrant is still typing (criterion 12)', () => {
     beforeEach(() => renderPage());
 
+    const expectWaitsThenPasses = (key, startValue, endValue) => {
+      expect(answerValue(key)).toEqual(startValue);
+
+      $timeout.flush();
+
+      expect(answerValue(key)).toEqual(endValue);
+    };
+
     it('a text area still waits before passing the value along', () => {
       typeInto(field(`#block-input-${blockIds.textarea}`), 'still typing');
 
-      expect(scope.currentRegistration.registrants[0].answers[0].value).toBe(
-        'old text',
-      );
+      expectWaitsThenPasses('textarea', 'old text', 'still typing');
+    });
 
-      $timeout.flush();
+    it('a name question still waits before passing the value along', () => {
+      typeInto(field(`#block-input-${blockIds.name}`), 'Typing');
 
-      expect(scope.currentRegistration.registrants[0].answers[0].value).toBe(
-        'still typing',
+      expectWaitsThenPasses(
+        'name',
+        { firstName: 'Old', lastName: 'Name' },
+        { firstName: 'Typing', lastName: 'Name' },
       );
     });
 
-    it('a radio question still waits before passing the choice along', () => {
-      const blue = Array.from(
-        blockElement('radio').querySelectorAll('input[type="radio"]'),
-      ).find((input) => input.parentElement.textContent.includes('Blue'));
-      blue.click();
+    it('an address question still waits before passing the value along', () => {
+      typeInto(field(`#block-input-${blockIds.address}`), '3 Typing Street');
 
-      expect(scope.currentRegistration.registrants[0].answers[2].value).toBe(
-        'Red',
-      );
+      expect(answerValue('address').address1).toBe('1 Old Street');
 
       $timeout.flush();
 
-      expect(scope.currentRegistration.registrants[0].answers[2].value).toBe(
-        'Blue',
+      expect(answerValue('address').address1).toBe('3 Typing Street');
+    });
+
+    it('a radio question still waits before passing the choice along', () => {
+      pickRadio('radio', 'Blue');
+
+      expectWaitsThenPasses('radio', 'Red', 'Blue');
+    });
+
+    it('a radio "Other" answer still waits before passing the value along', () => {
+      typeInto(
+        blockElement('radio').querySelector('input[type="text"]'),
+        'Purple',
       );
+
+      expectWaitsThenPasses('radio', 'Red', 'Purple');
+    });
+
+    it('an ethnicity question still waits before passing the choice along', () => {
+      const firstChoice = blockElement('ethnicity').querySelector(
+        'input[type="radio"]',
+      );
+      const choiceText = choiceLabel(firstChoice);
+      pickRadio('ethnicity', choiceText);
+
+      expectWaitsThenPasses('ethnicity', '', choiceText);
     });
   });
 });
