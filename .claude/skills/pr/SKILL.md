@@ -45,12 +45,12 @@ disable-model-invocation: true
     it works, run gh pr ready and request review. A one-way-door PR also needs
     a person from .github/CODEOWNERS to approve: request one.
     Do not merge: the developer merges by hand once GitHub allows it, never
-    with an admin override. A one-way door waits for a code owner to approve.
-    Auto-merge is off unless the developer opts in: only if the PR has the
-    auto-merge label and the developer has said it works, run
-    gh pr merge --auto --squash. GitHub then merges once the checks pass and
-    the approvals master requires are in (the bot's for a two-way door, a code
-    owner's for a one-way door).
+    with an admin override. A one-way door is always merged by hand, after a
+    code owner approves.
+    Auto-merge is off unless the developer opts in, and only for a two-way
+    door: if the PR has the auto-merge label and the developer has said it
+    works, run gh pr merge --auto --squash. GitHub then merges once the checks
+    pass and the bot has approved.
     If anything is pushed after the developer tested (a reviewer's changes, a
     fix):
     - Push all the changes, then run step 9 of this skill once. A push takes
