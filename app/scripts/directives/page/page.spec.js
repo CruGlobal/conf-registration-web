@@ -6,7 +6,7 @@ import { Rollbar } from 'scripts/errorNotify.js';
 
 describe('Directive: page', () => {
   let $compile, $rootScope, $templateCache, $route, $document;
-  let scope, element, goToNext, previousPage;
+  let scope, element, goToNext, previousPage, canGoToNext;
 
   beforeEach(angular.mock.module('confRegistrationWebApp'));
 
@@ -27,6 +27,9 @@ describe('Directive: page', () => {
   beforeEach(() => {
     goToNext = jasmine.createSpy('goToNext');
     previousPage = jasmine.createSpy('previousPage');
+    // RegistrationCtrl's real rule is tested in its own spec. Here a spy
+    // only proves the template asks canGoToNext before it lets Continue run.
+    canGoToNext = jasmine.createSpy('canGoToNext').and.returnValue(true);
   });
 
   afterEach(() => {
@@ -40,12 +43,10 @@ describe('Directive: page', () => {
     $route.current = { controller: controllerName };
     scope = $rootScope.$new();
     scope.page = { id: 'page-1', blocks: [] };
+    // The template also reads these for its labels and the invalid-page note
     scope.savingAnswers = false;
     scope.pageIsValid = () => true;
-    // Same rule as RegistrationCtrl, so the tests below can still flip
-    // savingAnswers and pageIsValid
-    scope.canGoToNext = (pageId) =>
-      !scope.savingAnswers && scope.pageIsValid(pageId);
+    scope.canGoToNext = canGoToNext;
     scope.nextPage = () => undefined;
     scope.previousPage = previousPage;
     scope.goToNext = goToNext;
@@ -110,9 +111,22 @@ describe('Directive: page', () => {
         expect(scope.goToNext).toHaveBeenCalledTimes(1);
       });
 
+      it('asks canGoToNext about this page', () => {
+        expect(scope.canGoToNext).toHaveBeenCalledWith('page-1');
+      });
+
+      it('disables Continue when canGoToNext says no', () => {
+        expect(continueButton().disabled).toBe(false);
+
+        scope.$apply(() => scope.canGoToNext.and.returnValue(false));
+
+        expect(continueButton().disabled).toBe(true);
+      });
+
       it('runs goToNext once when the form is submitted twice while saving (double click or Enter twice)', () => {
+        // Once saving starts, canGoToNext says no
         scope.goToNext.and.callFake(() => {
-          scope.savingAnswers = true;
+          scope.canGoToNext.and.returnValue(false);
         });
 
         form().requestSubmit();
@@ -121,13 +135,12 @@ describe('Directive: page', () => {
         expect(scope.goToNext).toHaveBeenCalledTimes(1);
       });
 
-      it('does not run goToNext when the form is submitted while the page is invalid', () => {
-        scope.$apply(() => {
-          scope.pageIsValid = () => false;
-        });
+      it('does not run goToNext when the form is submitted while canGoToNext says no', () => {
+        scope.$apply(() => scope.canGoToNext.and.returnValue(false));
 
         form().requestSubmit();
 
+        expect(scope.canGoToNext).toHaveBeenCalledWith('page-1');
         expect(scope.goToNext).not.toHaveBeenCalled();
       });
 

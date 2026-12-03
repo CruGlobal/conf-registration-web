@@ -1,4 +1,4 @@
-import { commitPendingAnswersEvent } from 'scripts/constants/registrationEvents';
+import { commitPendingAnswers } from 'scripts/constants/registrationEvents';
 
 angular
   .module('confRegistrationWebApp')
@@ -40,17 +40,10 @@ angular
         );
       };
 
-      // Hand over every value still in its typing wait before deciding what
-      // changed. Save runs from a click, so the form has not committed them.
-      function commitPendingAnswers() {
-        $scope.$broadcast(commitPendingAnswersEvent);
-        if ($scope.editRegistrationForm) {
-          $scope.editRegistrationForm.$commitViewValue();
-        }
-      }
-
       $scope.submit = function (setRegistrationAsCompleted) {
-        commitPendingAnswers();
+        // Save runs from a click, so the form has not committed values still
+        // in their typing wait. Hand them over before deciding what changed.
+        commitPendingAnswers($scope, $scope.editRegistrationForm);
         $scope.saving = true;
 
         if (setRegistrationAsCompleted) {

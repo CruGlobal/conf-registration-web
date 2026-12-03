@@ -4,7 +4,7 @@ import {
   aiaMinistryId,
 } from 'scripts/constants/ministryIds';
 import { familyLifeGtmTagId, aiaGtmTagId } from 'scripts/constants/gtmTagIds';
-import { commitPendingAnswersEvent } from 'scripts/constants/registrationEvents';
+import { commitPendingAnswers } from 'scripts/constants/registrationEvents';
 
 angular
   .module('confRegistrationWebApp')
@@ -246,7 +246,7 @@ angular
       //save answers on route change
       $scope.$on('$routeChangeStart', function () {
         $interval.cancel(saveAnswersInterval);
-        commitPendingAnswers();
+        commitPendingAnswers($scope);
         if (angular.isUndefined($scope.currentRegistrant)) {
           return;
         }
@@ -260,7 +260,7 @@ angular
       });
 
       $scope.goToNext = function () {
-        commitPendingAnswers();
+        commitPendingAnswers($scope);
         saveAllAnswers().then(() => {
           var nextPage = $scope.nextPage();
           if (angular.isDefined(nextPage)) {
@@ -279,7 +279,7 @@ angular
       };
 
       $scope.previousPage = function () {
-        commitPendingAnswers();
+        commitPendingAnswers($scope);
         saveAllAnswers().then(() => {
           var visiblePageArray = _.filter($scope.validPages, function (page) {
             return $scope.pageIsVisible(page);
@@ -309,7 +309,7 @@ angular
       };
 
       $scope.reviewRegistration = function () {
-        commitPendingAnswers();
+        commitPendingAnswers($scope);
         if (angular.isUndefined($scope.currentRegistrant)) {
           $location
             .path('/reviewRegistration/' + conference.id)
@@ -422,13 +422,6 @@ angular
           true,
         );
       };
-
-      // Question boxes wait a moment before they pass a typed value to the
-      // answer. Ask them to pass it now, so saveAllAnswers() sees the change.
-      // Must run inside a digest.
-      function commitPendingAnswers() {
-        $scope.$broadcast(commitPendingAnswersEvent);
-      }
 
       function saveAllAnswers(showErrorModal = true) {
         var currentRegistrantOriginal = _.find(

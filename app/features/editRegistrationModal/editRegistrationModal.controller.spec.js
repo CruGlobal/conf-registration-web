@@ -191,6 +191,34 @@ describe('Controller: editRegistrationModalCtrl', () => {
     expectClosedWithReload();
   });
 
+  it('Save after changing the registrant type sends the waiting value with the registration', () => {
+    const childTypeId = testData.conference.registrantTypes[0].id;
+
+    expect(scope.adminEditRegistrant.registrantTypeId).not.toBe(childTypeId);
+    scope.adminEditRegistrant.registrantTypeId = childTypeId;
+    const element = compileForm(debouncedInput);
+    type(element, 'New type value');
+
+    $httpBackend
+      .expectPUT(`registrations/${registrationId}`, (data) => {
+        const sent = JSON.parse(data);
+        const sentRegistrant = _.find(sent.registrants, {
+          id: scope.adminEditRegistrant.id,
+        });
+        const sentAnswer = _.find(sentRegistrant.answers, { id: answer.id });
+        return (
+          sentRegistrant.registrantTypeId === childTypeId &&
+          sentAnswer.value === 'New type value'
+        );
+      })
+      .respond(200, {});
+    expectReloadAndClose();
+    scope.$apply(() => scope.submit());
+    flushSaveAndReload();
+
+    expectClosedWithReload();
+  });
+
   it('Save works when there is no form on the page', () => {
     expect(scope.editRegistrationForm).toBeUndefined();
     answer.value = 'Changed without a form';
