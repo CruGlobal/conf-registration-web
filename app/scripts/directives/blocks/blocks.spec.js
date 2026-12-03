@@ -1,9 +1,89 @@
 import 'angular-mocks';
 import _ from 'lodash';
 import { getCurrentRegions } from '../../filters/eventAddressFormat';
+import { commitPendingAnswersEvent } from 'scripts/constants/registrationEvents';
 
 describe('Directive: blocks', () => {
   beforeEach(angular.mock.module('confRegistrationWebApp'));
+
+  // Radio and ethnicity questions wait with their own timer before they copy a
+  // choice to answer.value. When the page is about to save, they must apply a
+  // waiting choice at once, and leave answer.value alone when nothing waits.
+  // `valueSetElsewhere` is a value another part of the page (like a rule that
+  // hides an option) puts in answer.value that the question does not copy back
+  // into its own choice.
+  const handsOverWaitingChoices = (tag, getContext, valueSetElsewhere) => {
+    describe('when the page asks for waiting answers', () => {
+      let $scope, $timeout;
+      const render = (value) => {
+        ({ $scope, $timeout } = getContext());
+        $scope.answer = { value };
+        getContext().$compile(`<${tag}></${tag}>`)($scope);
+        $scope.$digest();
+      };
+      const askForWaitingAnswers = () =>
+        $scope.$apply(() => $scope.$broadcast(commitPendingAnswersEvent));
+
+      it('applies a waiting choice at once and cancels its timer', () => {
+        render('');
+        $scope.selectedAnswer = 'Option 2';
+        $scope.$digest();
+
+        expect($scope.answer.value).toBe('');
+
+        askForWaitingAnswers();
+
+        expect($scope.answer.value).toBe('Option 2');
+
+        // If the timer were still waiting, it would put the choice back later
+        $scope.answer.value = 'Set elsewhere';
+        $timeout.flush();
+
+        expect($scope.answer.value).toBe('Set elsewhere');
+      });
+
+      it('applies a waiting "Other" answer at once', () => {
+        render('');
+        $scope.selectedAnswer = '__other__';
+        $scope.otherAnswer = 'Typed other';
+        $scope.$digest();
+        askForWaitingAnswers();
+
+        expect($scope.answer.value).toBe('Typed other');
+      });
+
+      it('leaves answer.value alone when no choice is waiting', () => {
+        render('Option 1');
+        $timeout.flush();
+        $scope.answer.value = valueSetElsewhere;
+        $scope.$digest();
+        askForWaitingAnswers();
+
+        expect($scope.answer.value).toBe(valueSetElsewhere);
+      });
+
+      it('does not treat the timer started when the question loads as a choice', () => {
+        render('Option 1');
+        $scope.answer.value = valueSetElsewhere;
+        $scope.$digest();
+        askForWaitingAnswers();
+
+        expect($scope.answer.value).toBe(valueSetElsewhere);
+      });
+
+      it('does nothing when there is no answer', () => {
+        ({ $scope, $timeout } = getContext());
+        $scope.answer = undefined;
+        getContext().$compile(`<${tag}></${tag}>`)($scope);
+        $scope.$digest();
+        $scope.selectedAnswer = 'Option 2';
+        $scope.$digest();
+
+        expect(askForWaitingAnswers).not.toThrow();
+        expect($scope.answer).toBeUndefined();
+      });
+    });
+  };
 
   describe('nameQuestion', () => {
     let $compile, $rootScope, $scope;
@@ -331,6 +411,13 @@ describe('Directive: blocks', () => {
 
       expect($scope.answer.value).toBe('Option 1');
     });
+
+    handsOverWaitingChoices(
+      'radio-question',
+      () => ({ $compile, $scope, $timeout }),
+      // The radio question copies every value but undefined back into its choice
+      undefined,
+    );
   });
 
   describe('selectQuestion', () => {
@@ -664,6 +751,12 @@ describe('Directive: blocks', () => {
 
       expect($scope.answer.value).toBe('Option 1');
     });
+
+    handsOverWaitingChoices(
+      'ethnicity-question',
+      () => ({ $compile, $scope, $timeout }),
+      null,
+    );
   });
 
   describe('addressQuestion', () => {
