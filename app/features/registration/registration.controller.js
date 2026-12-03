@@ -367,6 +367,12 @@ angular
         return !invalidBlocks.length;
       };
 
+      // The one rule for moving on: used by the Continue button's disabled
+      // state and by the page form's submit (Enter key).
+      $scope.canGoToNext = function (pageId) {
+        return !$scope.savingAnswers && $scope.pageIsValid(pageId);
+      };
+
       $scope.startOver = function () {
         modalMessage
           .confirm({

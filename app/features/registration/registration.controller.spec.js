@@ -770,26 +770,49 @@ describe('Controller: registration', () => {
     }));
   });
 
+  describe('canGoToNext', () => {
+    it('follows pageIsValid when not saving', () => {
+      scope.savingAnswers = false;
+      spyOn(scope, 'pageIsValid').and.returnValues(true, false);
+
+      expect(scope.canGoToNext('page-1')).toBe(true);
+      expect(scope.canGoToNext('page-1')).toBe(false);
+      expect(scope.pageIsValid).toHaveBeenCalledWith('page-1');
+    });
+
+    it('is false while answers are saving, even on a valid page', () => {
+      scope.savingAnswers = true;
+      spyOn(scope, 'pageIsValid').and.returnValue(true);
+
+      expect(scope.canGoToNext('page-1')).toBe(false);
+    });
+  });
+
   describe('the 15 second auto-save', () => {
-    it('does not cut a question box wait short', inject(($interval) => {
-      // The router starts route changes in the test, and leaving the page
-      // does ask for waiting answers. Count only the asks made before that.
-      let routeChanging = false;
-      const stopWatchingRoute = $rootScope.$on('$routeChangeStart', () => {
-        routeChanging = true;
+    it('does not cut a question box wait short', inject(($controller) => {
+      // Catch the auto-save so the test runs it directly. A route change
+      // cancels the real timer, so the router can't hide a problem here.
+      let autoSave;
+      const fakeInterval = (save) => {
+        autoSave = save;
+        return {};
+      };
+      fakeInterval.cancel = angular.noop;
+      const autoSaveScope = $rootScope.$new();
+      $controller('RegistrationCtrl', {
+        $scope: autoSaveScope,
+        $interval: fakeInterval,
+        conference: testData.conference,
+        currentRegistration: testData.registration,
       });
-      const askedOutsideRouteChange = jasmine.createSpy('asked');
-      scope.$new().$on(commitPendingAnswersEvent, () => {
-        if (!routeChanging) {
-          askedOutsideRouteChange();
-        }
-      });
+      const handOver = jasmine.createSpy('handOver');
+      autoSaveScope.$new().$on(commitPendingAnswersEvent, handOver);
 
-      $interval.flush(15000);
+      autoSave();
 
-      expect(askedOutsideRouteChange).not.toHaveBeenCalled();
-
-      stopWatchingRoute();
+      // The save started, and no waiting answer was asked for
+      expect(autoSaveScope.savingAnswers).toBe(true);
+      expect(handOver).not.toHaveBeenCalled();
     }));
   });
 

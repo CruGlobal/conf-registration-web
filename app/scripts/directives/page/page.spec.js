@@ -42,6 +42,10 @@ describe('Directive: page', () => {
     scope.page = { id: 'page-1', blocks: [] };
     scope.savingAnswers = false;
     scope.pageIsValid = () => true;
+    // Same rule as RegistrationCtrl, so the tests below can still flip
+    // savingAnswers and pageIsValid
+    scope.canGoToNext = (pageId) =>
+      !scope.savingAnswers && scope.pageIsValid(pageId);
     scope.nextPage = () => undefined;
     scope.previousPage = previousPage;
     scope.goToNext = goToNext;

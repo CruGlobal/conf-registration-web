@@ -8,7 +8,7 @@
   <form
     novalidate
     aria-labelledby="page-title-{{page.id}}"
-    ng-submit="!savingAnswers && pageIsValid(page.id) && goToNext()"
+    ng-submit="canGoToNext(page.id) && goToNext()"
   >
     <div
       ng-repeat="block in page.blocks track by $index"
@@ -32,7 +32,7 @@
         <button
           class="btn btn-success btn-important btn-lg btn-block"
           type="submit"
-          ng-disabled="savingAnswers || !pageIsValid(page.id)"
+          ng-disabled="!canGoToNext(page.id)"
         >
           <span ng-if="!savingAnswers && !nextPage()" translate>Continue</span>
           <span ng-if="!savingAnswers && nextPage()" translate>Next Page</span>
