@@ -16,6 +16,52 @@ import campusQuestionTemplate from './campusQuestion.html';
 import campusV2QuestionTemplate from './campusV2Question.html';
 import graduationDateQuestionTemplate from './graduationDateQuestion.html';
 import ethnicityQuestionTemplate from './ethnicityQuestion.html';
+import { commitPendingAnswersEvent } from 'scripts/constants/registrationEvents';
+
+// Waits `wait` ms after the last change before copying the chosen option (or the "Other" text) to
+// answer.value. When the page is about to save, commitPendingAnswersEvent applies a choice the
+// registrant made that is still waiting, so it is not lost. Otherwise the event leaves answer.value
+// alone, because rules such as clearAnswerIfOptionHidden may have set it. The timer that starts
+// when the question first loads is not a registrant's choice, so the event ignores it.
+const watchChoiceWithDebounce = ($scope, $timeout, wait) => {
+  let currentTimeout = null;
+  let choiceIsWaiting = false;
+
+  const applyAnswerValue = () => {
+    currentTimeout = null;
+    choiceIsWaiting = false;
+    if ($scope.answer) {
+      $scope.answer.value =
+        $scope.selectedAnswer === $scope.otherSentinel
+          ? $scope.otherAnswer
+          : $scope.selectedAnswer;
+    }
+  };
+
+  const updateAnswerValueDebounced = (newValues, oldValues) => {
+    if (currentTimeout) {
+      // Cancel the previous timeout and start a new one
+      $timeout.cancel(currentTimeout);
+    }
+    // AngularJS passes the same array for both on the first call, when the question loads
+    if (newValues !== oldValues) {
+      choiceIsWaiting = true;
+    }
+    currentTimeout = $timeout(applyAnswerValue, wait);
+  };
+
+  $scope.$watchGroup(
+    ['selectedAnswer', 'otherAnswer'],
+    updateAnswerValueDebounced,
+  );
+
+  $scope.$on(commitPendingAnswersEvent, () => {
+    if (choiceIsWaiting) {
+      $timeout.cancel(currentTimeout);
+      applyAnswerValue();
+    }
+  });
+};
 
 angular.module('confRegistrationWebApp').directive('nameQuestion', function () {
   return {
@@ -157,28 +203,7 @@ angular
         // we perform the debounce ourselves. We're writing our own debounce function instead of using _.debounce
         // because lodash's implementation uses setTimeout, but we need to use $timeout so that the timeout can
         // be manually flushed in tests.
-        let currentTimeout = null;
-        const updateAnswerValueDebounced = () => {
-          if (currentTimeout) {
-            // Cancel the previous timeout and start a new one
-            $timeout.cancel(currentTimeout);
-          }
-
-          // Update the answer after one second
-          currentTimeout = $timeout(() => {
-            if ($scope.answer) {
-              $scope.answer.value =
-                $scope.selectedAnswer === $scope.otherSentinel
-                  ? $scope.otherAnswer
-                  : $scope.selectedAnswer;
-            }
-          }, 1000);
-        };
-
-        $scope.$watchGroup(
-          ['selectedAnswer', 'otherAnswer'],
-          updateAnswerValueDebounced,
-        );
+        watchChoiceWithDebounce($scope, $timeout, 1000);
 
         // Watch for changes to answer.value and update selectedAnswer accordingly
         $scope.$watch('answer.value', function (newValue, oldValue) {
@@ -419,28 +444,7 @@ angular
         // we perform the debounce ourselves. We're writing our own debounce function instead of using _.debounce
         // because lodash's implementation uses setTimeout, but we need to use $timeout so that the timeout can
         // be manually flushed in tests.
-        let currentTimeout = null;
-        const updateAnswerValueDebounced = () => {
-          if (currentTimeout) {
-            // Cancel the previous timeout and start a new one
-            $timeout.cancel(currentTimeout);
-          }
-
-          // Update the answer after one second
-          currentTimeout = $timeout(() => {
-            if ($scope.answer) {
-              $scope.answer.value =
-                $scope.selectedAnswer === $scope.otherSentinel
-                  ? $scope.otherAnswer
-                  : $scope.selectedAnswer;
-            }
-          }, 300);
-        };
-
-        $scope.$watchGroup(
-          ['selectedAnswer', 'otherAnswer'],
-          updateAnswerValueDebounced,
-        );
+        watchChoiceWithDebounce($scope, $timeout, 300);
       },
     };
   });
