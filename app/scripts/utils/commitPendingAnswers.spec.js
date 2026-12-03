@@ -1,8 +1,6 @@
 import 'angular-mocks';
-import {
-  commitPendingAnswers,
-  commitPendingAnswersEvent,
-} from 'scripts/constants/registrationEvents';
+import { commitPendingAnswersEvent } from 'scripts/constants/registrationEvents';
+import { commitPendingAnswers } from 'scripts/utils/commitPendingAnswers';
 
 describe('commitPendingAnswers', () => {
   let scope;

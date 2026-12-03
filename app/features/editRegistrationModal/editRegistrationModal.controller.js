@@ -1,4 +1,4 @@
-import { commitPendingAnswers } from 'scripts/constants/registrationEvents';
+import { commitPendingAnswers } from 'scripts/utils/commitPendingAnswers';
 
 angular
   .module('confRegistrationWebApp')
