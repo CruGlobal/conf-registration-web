@@ -12,7 +12,7 @@ disable-model-invocation: true
 4. Title: "<KEY> <what changed>", plain words, 80 characters or less.
 5. Fill every section of .github/PULL_REQUEST_TEMPLATE.md. Link the spec and
    the plan. List the review's nits and anything left open. Say the answer-key
-   folder was deleted before the review. Say only what the diff and the spec
+   folder is deleted before the review. Say only what the diff and the spec
    show.
 6. Push. If the branch has an open PR, update its title and body. If not, open
    one with gh pr create --draft. Netlify builds a deploy preview for every PR
@@ -35,9 +35,11 @@ disable-model-invocation: true
    re-reviews and waits for the bot's approval. It needs a clean working tree.
    If it pushed fixes, check CI is green again, and run the answer keys
    locally once more against those fixes: git checkout <last answer-key
-   commit> -- <answer-key folder> plus any helpers step 8 deleted, run them,
-   then git rm -r --cached those paths and delete them again. Never commit them
-   back.
+   commit> -- <answer-key folder> plus any helpers step 8 deleted. Run them:
+   yarn jest <answer-key folder> for the Jest tests, and yarn karma start for
+   the Karma specs (Karma loads every spec through test/all-tests.spec.js).
+   Then git rm -r --cached those paths and delete them again. Never commit
+   them back.
 10. Now stop. This is the first time the developer is needed since the spec.
     Give them the PR link, the scenarios to walk on the deploy preview,
     agent-review's result ("Approved", "ready for a human", or the blockers it
@@ -45,8 +47,7 @@ disable-model-invocation: true
     it works, run gh pr ready and request review. A one-way-door PR also needs
     a person from .github/CODEOWNERS to approve: request one.
     Do not merge: the developer merges by hand once GitHub allows it, never
-    with an admin override. A one-way door is always merged by hand, after a
-    code owner approves.
+    with an admin override.
     Auto-merge is off unless the developer opts in, and only for a two-way
     door: if the PR has the auto-merge label and the developer has said it
     works, run gh pr merge --auto --squash. GitHub then merges once the checks
