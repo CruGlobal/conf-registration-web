@@ -146,7 +146,7 @@ Environment-specific settings in `app.config.js`:
 - Answer-key tests live in `app/scripts/answer-key/<KEY>/`, where both Karma (`*.spec.js`) and Jest (`*.test.ts(x)`) find them. Never special-case inputs to make tests pass. Once the build starts, nobody edits an answer key without the developer's OK.
 - The session commits.
 - At each step, post one line: what is done, what is next.
-- `/pr` runs `/agent-review:yolo-review` once the PR is up (config is in `.claude/review/`). The bot's approval lets a two-way-door PR merge on green.
+- `/pr` runs `/agent-review:yolo-review` once the PR is up (config is in `.claude/review/`). The developer merges by hand. Auto-merge is opt-in: only on a two-way door with the `auto-merge` label, after the developer says it works, and GitHub still waits for green checks and the bot's approval.
 
 ## One-way-door paths
 
