@@ -1,5 +1,5 @@
 # NODE_VERSION is set by build.sh from .tool-versions.
-ARG NODE_VERSION=24.3.0
+ARG NODE_VERSION=24.22.3
 
 # The full Debian image, not Alpine or slim: the image optimizers webpack runs
 # ship prebuilt glibc binaries, and one dependency installs from a git URL.
