@@ -398,7 +398,6 @@ angular
                 return;
               }
               signInState.clear();
-              $location.search('clientState', null);
 
               $cookies.put('crsAuthProviderType', '');
               $cookies.put('crsToken', $route.current.params.token);
@@ -427,12 +426,14 @@ angular
                   if (angular.isDefined($cookies.get('regType'))) {
                     $location
                       .path($cookies.get('intendedRoute') || '/')
+                      .search('clientState', null)
                       .search('regType', $cookies.get('regType'))
                       .replace();
                     $cookies.remove('regType');
                   } else {
                     $location
                       .path($cookies.get('intendedRoute') || '/')
+                      .search('clientState', null)
                       .replace();
                   }
                 });
