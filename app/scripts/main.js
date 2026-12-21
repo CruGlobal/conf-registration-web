@@ -68,7 +68,6 @@ import 'scripts/filters/evtDateFormat.js';
 import 'scripts/filters/joiner.js';
 import 'scripts/filters/paymentTypeFormat.js';
 import 'scripts/filters/phoneFormat.js';
-import 'scripts/filters/toTrustedHtml.js';
 import 'scripts/filters/unique.js';
 import 'scripts/filters/dateRangeFormat.js';
 import 'scripts/filters/showQuestionFilter.js';

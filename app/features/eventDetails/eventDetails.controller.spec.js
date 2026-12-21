@@ -759,4 +759,151 @@ describe('Controller: eventDetails', function () {
       });
     });
   });
+
+  describe('saveEvent error banner', () => {
+    let banner;
+
+    beforeEach(
+      angular.mock.inject(function ($controller) {
+        $controller('eventDetailsCtrl', {
+          $scope: scope,
+          // A non-Cru event needs no ministry details to be saved
+          conference: { ...angular.copy(testData.conference), cruEvent: false },
+          currencies: testData.currencies,
+          permissions: {},
+        });
+        $httpBackend.flush();
+        delete window.__marker;
+      }),
+    );
+
+    afterEach(() => {
+      banner
+        .querySelectorAll('[onerror]')
+        .forEach((node) => node.removeAttribute('onerror'));
+      banner.remove();
+      delete window.__marker;
+    });
+
+    // Fail the save with the given response body, then render the banner the
+    // same way eventDetails.html and regOptions.html do
+    const renderBannerAfterFailedSave = (responseBody) => {
+      $httpBackend.expectPUT(/^conferences\/.+$/).respond(500, responseBody);
+      scope.saveEvent();
+      $httpBackend.flush();
+
+      inject(($compile) => {
+        banner = $compile('<div ng-bind-html="notify.message"></div>')(
+          scope,
+        )[0];
+      });
+      scope.$digest();
+      return banner;
+    };
+
+    it('sends the API error message through the HTML sanitizer', () => {
+      const element = renderBannerAfterFailedSave({
+        error: {
+          message:
+            'Child&#39;s name is <b id="m1">too long</b><img src="x" onerror="window.__marker = 1">',
+        },
+      });
+      element
+        .querySelectorAll('img')
+        .forEach((img) => img.dispatchEvent(new Event('error')));
+
+      expect(scope.notify.class).toBe('alert-danger');
+      expect(element.querySelector('strong').textContent).toBe('Error:');
+      expect(element.querySelector('b').textContent).toBe('too long');
+      expect(element.textContent).toBe("Error: Child's name is too long");
+      expect(element.querySelectorAll('[onerror]').length).toBe(0);
+      expect(element.querySelectorAll('[id]').length).toBe(0);
+      expect(window.__marker).toBeUndefined();
+    });
+
+    it('shows the fallback text when the API sends no error message', () => {
+      const element = renderBannerAfterFailedSave('');
+
+      expect(scope.notify.class).toBe('alert-danger');
+      expect(element.querySelector('strong').textContent).toBe('Error:');
+      expect(element.textContent).toBe('Error: Details could not be saved.');
+    });
+  });
+
+  describe('saveEvent fix-these-issues banner', () => {
+    let banner;
+
+    beforeEach(
+      angular.mock.inject(function ($controller) {
+        const conference = angular.copy(testData.conference);
+        // A Cru event with no ministry gets the Event Information hint
+        conference.cruEvent = true;
+        conference.ministry = null;
+        conference.registrantTypes[0].name =
+          'Adult <b onclick="window.__marker = 1">guest</b><img src="x" onerror="window.__marker = 2">';
+        conference.registrantTypes[0].cost = -1;
+
+        $controller('eventDetailsCtrl', {
+          $scope: scope,
+          conference,
+          currencies: testData.currencies,
+          permissions: {},
+        });
+        $httpBackend.flush();
+        delete window.__marker;
+
+        scope.saveEvent();
+
+        // Render the banner the same way eventDetails.html and
+        // regOptions.html do
+        inject(($compile) => {
+          banner = $compile('<div ng-bind-html="notify.message"></div>')(
+            scope,
+          )[0];
+        });
+        scope.$digest();
+      }),
+    );
+
+    afterEach(() => {
+      banner
+        .querySelectorAll('[onerror]')
+        .forEach((node) => node.removeAttribute('onerror'));
+      banner.remove();
+      delete window.__marker;
+    });
+
+    const listItems = () =>
+      Array.from(banner.querySelectorAll('ul li')).map((li) => li.textContent);
+
+    it('keeps the bold prefix, the list and the Event Information hint', () => {
+      expect(scope.notify.class).toBe('alert-danger');
+      expect(banner.querySelector('strong').textContent).toBe('Error!');
+      expect(banner.textContent).toContain('Please fix the following issues:');
+      expect(listItems()).toContain('Please enter Ministry Hosting Event.*');
+      expect(listItems()).toContain(
+        "Event cost for 'Adult guest' must be a positive number.",
+      );
+
+      const hint = banner.lastChild;
+
+      expect(banner.lastElementChild.tagName).toBe('STRONG');
+      expect(banner.lastElementChild.textContent).toBe('*');
+      expect(hint.textContent).toBe(
+        "You can provide this information on the 'Event Information' page.",
+      );
+    });
+
+    it('sends a registrant type name through the HTML sanitizer', () => {
+      banner
+        .querySelectorAll('img')
+        .forEach((img) => img.dispatchEvent(new Event('error')));
+      banner.querySelector('li b').click();
+
+      expect(banner.querySelector('li b').textContent).toBe('guest');
+      expect(banner.querySelectorAll('[onclick]').length).toBe(0);
+      expect(banner.querySelectorAll('[onerror]').length).toBe(0);
+      expect(window.__marker).toBeUndefined();
+    });
+  });
 });

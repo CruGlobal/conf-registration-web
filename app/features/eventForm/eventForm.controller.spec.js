@@ -154,6 +154,67 @@ describe('Controller: eventForm', function () {
       expect(scope.notify.class).toBe('alert-danger');
     });
 
+    describe('error banner', () => {
+      let banner;
+
+      // Fail one save with the given response body, then render the banner
+      // the same way eventForm.html does
+      const renderBannerAfterFailedSave = (responseBody) => {
+        $httpBackend.expectPUT(/^conferences\/.+$/).respond(500, responseBody);
+        scope.$apply(() => {
+          scope.conference.name = 'Updated';
+        });
+        $timeout.flush();
+        $httpBackend.flush(1);
+
+        inject(($compile) => {
+          banner = $compile('<div ng-bind-html="notify.message"></div>')(
+            scope,
+          )[0];
+        });
+        scope.$digest();
+        return banner;
+      };
+
+      beforeEach(() => {
+        delete window.__marker;
+      });
+
+      afterEach(() => {
+        banner
+          .querySelectorAll('[onerror]')
+          .forEach((node) => node.removeAttribute('onerror'));
+        banner.remove();
+        delete window.__marker;
+      });
+
+      it('sends the API error message through the HTML sanitizer', () => {
+        const element = renderBannerAfterFailedSave({
+          error: {
+            message:
+              'Child&#39;s name is <b id="m1">too long</b><img src="x" onerror="window.__marker = 1">',
+          },
+        });
+        element
+          .querySelectorAll('img')
+          .forEach((img) => img.dispatchEvent(new Event('error')));
+
+        expect(element.querySelector('strong').textContent).toBe('Error');
+        expect(element.querySelector('b').textContent).toBe('too long');
+        expect(element.textContent).toBe("Error Child's name is too long");
+        expect(element.querySelectorAll('[onerror]').length).toBe(0);
+        expect(element.querySelectorAll('[id]').length).toBe(0);
+        expect(window.__marker).toBeUndefined();
+      });
+
+      it('shows the fallback text when the API sends no error message', () => {
+        const element = renderBannerAfterFailedSave('');
+
+        expect(element.querySelector('strong').textContent).toBe('Error');
+        expect(element.textContent).toBe('Error Update failed.');
+      });
+    });
+
     it('sends one PUT with the block intact when a block is moved by remove-then-insert across two digests', () => {
       expectOnePut();
       const sourcePage = scope.conference.registrationPages[1];

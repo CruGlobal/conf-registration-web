@@ -594,7 +594,8 @@ angular
           }
           $scope.notify = {
             class: 'alert-danger',
-            message: $sce.trustAsHtml(errorMsg),
+            // Not marked as trusted, so ng-bind-html sanitizes the event's text
+            message: errorMsg,
           };
         } else {
           $scope.notify = {
@@ -655,12 +656,12 @@ angular
             .catch(function (response) {
               $scope.notify = {
                 class: 'alert-danger',
-                message: $sce.trustAsHtml(
+                // Not marked as trusted, so ng-bind-html sanitizes the API's text
+                message:
                   '<strong>Error:</strong> ' +
-                    (response.data && response.data.error
-                      ? response.data.error.message
-                      : 'Details could not be saved.'),
-                ),
+                  (response.data && response.data.error
+                    ? response.data.error.message
+                    : 'Details could not be saved.'),
               };
             });
         }
