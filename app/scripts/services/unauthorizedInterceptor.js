@@ -2,7 +2,15 @@ angular
   .module('confRegistrationWebApp')
   .factory(
     'unauthorizedInterceptor',
-    function ($window, $q, $cookies, envService, $location, loginDialog) {
+    function (
+      $window,
+      $q,
+      $cookies,
+      envService,
+      $location,
+      loginDialog,
+      signInState,
+    ) {
       return {
         responseError: function (rejection) {
           if (
@@ -12,7 +20,9 @@ angular
           ) {
             if ($cookies.get('crsAuthProviderType') === 'NONE') {
               $window.location.href =
-                envService.read('apiUrl') + 'auth/none/login';
+                envService.read('apiUrl') +
+                'auth/none/login?clientState=' +
+                signInState.current();
             } else {
               if (!/^\/auth\/.*/.test($location.url())) {
                 $cookies.put('intendedRoute', $location.path());

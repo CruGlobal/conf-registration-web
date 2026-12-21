@@ -31,6 +31,12 @@ angular
 
       $window.scrollTo(0, 0); // Scroll to top of page when new page is loaded
 
+      // The sign in landing address holds the login token, and the route moves on right away,
+      // so it is not a page to report.
+      if (next.originalPath === '/auth/:token') {
+        return;
+      }
+
       $timeout(() => {
         analytics.firePageViewEvent();
       });

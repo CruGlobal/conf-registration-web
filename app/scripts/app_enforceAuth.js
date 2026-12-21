@@ -13,6 +13,7 @@ angular
     permissionConstants,
     modalMessage,
     $q,
+    signInState,
   ) {
     // eslint-disable-next-line angular/on-watch
     $rootScope.$on('$routeChangeStart', function (event, next) {
@@ -105,7 +106,9 @@ angular
             });
           } else {
             $window.location.href =
-              envService.read('apiUrl') + 'auth/none/login';
+              envService.read('apiUrl') +
+              'auth/none/login?clientState=' +
+              signInState.current();
           }
         });
       } else {
