@@ -594,7 +594,8 @@ angular
           }
           $scope.notify = {
             class: 'alert-danger',
-            message: $sce.trustAsHtml(errorMsg),
+            // Not marked as trusted, so ng-bind-html sanitizes the event's text
+            message: errorMsg,
           };
         } else {
           $scope.notify = {
