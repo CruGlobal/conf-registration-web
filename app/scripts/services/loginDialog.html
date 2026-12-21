@@ -36,7 +36,7 @@
       <div ng-if="facebookLogin" class="{{ 'col-sm-6 col-sm-offset-3' }}">
         <a
           class="btn btn-subtle btn-block signin-button"
-          ng-href="{{apiUrl}}auth/facebook/authorization?clientUrl={{clientUrl}}"
+          ng-href="{{apiUrl}}auth/facebook/authorization?clientUrl={{clientUrl}}&amp;clientState={{clientState}}"
           title="Facebook"
           ><img src="../../img/signin-facebook.png" style="width: 18px" />
           Sign in with Facebook
@@ -52,7 +52,7 @@
       <div ng-if="relayLogin" class="{{ 'col-sm-6 col-sm-offset-3'}}">
         <a
           class="btn btn-subtle btn-block signin-button"
-          ng-href="{{apiUrl}}auth/okta/authorization?clientUrl={{clientUrl}}"
+          ng-href="{{apiUrl}}auth/okta/authorization?clientUrl={{clientUrl}}&amp;clientState={{clientState}}"
           title="Okta"
           ><img src="../../img/signin-okta.png" style="width: 18px" />
           Sign in with Okta

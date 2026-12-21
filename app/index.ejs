@@ -60,26 +60,39 @@
     </script>
     <!-- Google Tag Manager -->
     <script>
-      (function (w, d, s, l, i, e) {
-        w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl + e;
-        f.parentNode.insertBefore(j, f);
-      })(
-        window,
-        document,
-        'script',
-        'dataLayer',
-        'GTM-5VHJ5WH',
-        // Off the production hosts, load the container's staging environment.
-        window.ertProductionHost
-          ? ''
-          : '&gtm_auth=HdVc1ECyDcAYiRgPfaIcdA&gtm_preview=env-66&gtm_cookies_win=x'
-      );
+      function loadTagManager() {
+        (function (w, d, s, l, i, e) {
+          w[l] = w[l] || [];
+          w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = d.getElementsByTagName(s)[0],
+            j = d.createElement(s),
+            dl = l != 'dataLayer' ? '&l=' + l : '';
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl + e;
+          f.parentNode.insertBefore(j, f);
+        })(
+          window,
+          document,
+          'script',
+          'dataLayer',
+          'GTM-5VHJ5WH',
+          // Off the production hosts, load the container's staging environment.
+          window.ertProductionHost
+            ? ''
+            : '&gtm_auth=HdVc1ECyDcAYiRgPfaIcdA&gtm_preview=env-66&gtm_cookies_win=x'
+        );
+      }
+
+      // The sign in landing address (/auth/<token>) holds the login token, and Tag Manager reports
+      // the address of the page it loads on. The app moves off that address as soon as it has
+      // stored the token, so wait for that before loading Tag Manager.
+      (function loadTagManagerOffSignInAddress() {
+        if ((location.pathname || '').indexOf('/auth/') === 0) {
+          setTimeout(loadTagManagerOffSignInAddress, 100);
+        } else {
+          loadTagManager();
+        }
+      })();
     </script>
     <!-- End Google Tag Manager -->
     <!--

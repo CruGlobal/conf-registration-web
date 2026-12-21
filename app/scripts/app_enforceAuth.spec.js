@@ -100,3 +100,96 @@ describe('app_enforceAuth auth_error', () => {
     });
   });
 });
+
+describe('app_enforceAuth no-login sign in', () => {
+  let $rootScope, $cookies, $window, $q, ConfCache, loginDialog, apiUrl;
+  let signInState;
+
+  beforeEach(
+    angular.mock.module('confRegistrationWebApp', ($provide) => {
+      $provide.value('$window', {
+        // $cookies reads and writes through $window.document
+        // eslint-disable-next-line angular/document-service
+        document: window.document,
+        history: { back: jasmine.createSpy('back') },
+        location: { href: '' },
+      });
+      signInState = {
+        current: jasmine.createSpy('current').and.returnValue('state-123'),
+      };
+      $provide.value('signInState', signInState);
+    }),
+  );
+
+  const removeCookies = () => {
+    $cookies.remove('crsToken');
+    $cookies.remove('crsAuthProviderType');
+    $cookies.remove('intendedRoute');
+    $cookies.remove('regType');
+  };
+
+  beforeEach(inject((
+    _$rootScope_,
+    _$cookies_,
+    _$window_,
+    _$q_,
+    _ConfCache_,
+    _loginDialog_,
+    envService,
+  ) => {
+    $rootScope = _$rootScope_;
+    $cookies = _$cookies_;
+    $window = _$window_;
+    $q = _$q_;
+    ConfCache = _ConfCache_;
+    loginDialog = _loginDialog_;
+    apiUrl = envService.read('apiUrl');
+    spyOn(loginDialog, 'show');
+    spyOn(ConfCache, 'get');
+    removeCookies();
+  }));
+
+  afterEach(() => {
+    removeCookies();
+  });
+
+  // Visits a registration page of an event while signed out
+  const visitEventPage = (conference) => {
+    ConfCache.get.and.returnValue($q.resolve(conference));
+    $rootScope.$broadcast('$routeChangeStart', {
+      authorization: { requireLogin: true, allowNoneAuth: true },
+      params: { conferenceId: 'event-1' },
+    });
+    $rootScope.$digest();
+  };
+
+  it('sends the sign in state to the no-login sign in of an event with no sign in services', () => {
+    visitEventPage({
+      relayLogin: false,
+      facebookLogin: false,
+      googleLogin: false,
+    });
+
+    expect(signInState.current).toHaveBeenCalledTimes(1);
+    expect($window.location.href).toBe(
+      apiUrl + 'auth/none/login?clientState=state-123',
+    );
+
+    expect(loginDialog.show).not.toHaveBeenCalled();
+  });
+
+  it('shows the dialog and does not leave the page when the event has a sign in service', () => {
+    visitEventPage({
+      relayLogin: true,
+      facebookLogin: false,
+      googleLogin: false,
+    });
+
+    expect($window.location.href).toBe('');
+    expect(loginDialog.show).toHaveBeenCalledWith({
+      relayLogin: true,
+      facebookLogin: false,
+      googleLogin: false,
+    });
+  });
+});

@@ -15,9 +15,11 @@ angular
           $uibModalInstance,
           $location,
           envService,
+          signInState,
         ) {
           $scope.apiUrl = envService.read('apiUrl');
           $scope.clientUrl = window.location.origin;
+          $scope.clientState = signInState.current();
           $scope.authError = options.authError;
           $scope.status401 = options.status401;
           $scope.relayLogin =

@@ -6,9 +6,15 @@ interface GoogleLoginProps {
   $http: IHttpService;
   $document: IDocumentService;
   envService: any;
+  signInState: { current: () => string };
 }
 
-const GoogleLogin = ({ $http, $document, envService }: GoogleLoginProps) => {
+const GoogleLogin = ({
+  $http,
+  $document,
+  envService,
+  signInState,
+}: GoogleLoginProps) => {
   const [googleNonce, setGoogleNonce] = useState('');
   const [clientId, setClientId] = useState('');
   const loadGoogle = () => {
@@ -23,7 +29,9 @@ const GoogleLogin = ({ $http, $document, envService }: GoogleLoginProps) => {
 
   useEffect(() => {
     $http
-      .get('auth/google/authorization')
+      .get('auth/google/authorization', {
+        params: { clientState: signInState.current() },
+      })
       // @ts-ignore
       .then(({ data }: { data: { googleNonce: string; clientId: string } }) => {
         const { googleNonce, clientId } = data;
@@ -66,5 +74,9 @@ angular
   .module('confRegistrationWebApp')
   .component(
     'googleLogin',
-    react2angular(GoogleLogin, [], ['$http', '$document', 'envService']),
+    react2angular(
+      GoogleLogin,
+      [],
+      ['$http', '$document', 'envService', 'signInState'],
+    ),
   );

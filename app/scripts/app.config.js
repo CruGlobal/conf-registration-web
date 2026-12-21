@@ -376,6 +376,7 @@ angular
             '$rootScope',
             'ProfileCache',
             'staffLoginWarning',
+            'signInState',
             function (
               $location,
               $cookies,
@@ -383,7 +384,21 @@ angular
               $rootScope,
               ProfileCache,
               staffLoginWarning,
+              signInState,
             ) {
+              // Only finish a sign in that this browser started: the API hands back the value
+              // signInState made when the sign in began.
+              if (!signInState.matches($route.current.params.clientState)) {
+                // Leave any session this browser already has alone. The auth_error handler only
+                // prompts when there is none.
+                $location
+                  .path('/')
+                  .search({ auth_error: 'staleAuthentication' })
+                  .replace();
+                return;
+              }
+              signInState.clear();
+
               $cookies.put('crsAuthProviderType', '');
               $cookies.put('crsToken', $route.current.params.token);
               $rootScope.crsToken = $cookies.get('crsToken');
@@ -411,12 +426,14 @@ angular
                   if (angular.isDefined($cookies.get('regType'))) {
                     $location
                       .path($cookies.get('intendedRoute') || '/')
+                      .search('clientState', null)
                       .search('regType', $cookies.get('regType'))
                       .replace();
                     $cookies.remove('regType');
                   } else {
                     $location
                       .path($cookies.get('intendedRoute') || '/')
+                      .search('clientState', null)
                       .replace();
                   }
                 });
