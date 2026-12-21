@@ -51,6 +51,34 @@ const loadPage = (html: string, hostname: string) => {
   };
 };
 
+// Run the page's inline scripts on a page whose address can change afterwards,
+// as it does when the app moves on from the sign in landing address.
+const loadPageAt = (html: string, pathname: string) => {
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  const pageWindow: Record<string, unknown> = {};
+  const location = { hostname: hostnames.production[0], pathname };
+  page.querySelectorAll('script:not([src])').forEach((script) => {
+    new Function('window', 'document', 'location', script.textContent ?? '')(
+      pageWindow,
+      page,
+      location,
+    );
+  });
+  return {
+    location,
+    tagManagerScripts: () =>
+      Array.from(
+        page.querySelectorAll<HTMLScriptElement>(
+          'script[src^="https://www.googletagmanager.com/"]',
+        ),
+      ).map((script) => script.src),
+    tagManagerStarted: () =>
+      (pageWindow.dataLayer as Array<{ event?: string }>).some(
+        (entry) => entry.event === 'gtm.js',
+      ),
+  };
+};
+
 describe('hostEnvironment', () => {
   describe('environmentName', () => {
     it.each([
@@ -154,6 +182,83 @@ describe('hostEnvironment', () => {
       expect(loadPage(html, hostname).productionHost).toBe(
         isProductionHostname(hostname),
       );
+    });
+
+    describe('Tag Manager and the sign in landing address', () => {
+      const liveTagManager =
+        'https://www.googletagmanager.com/gtm.js?id=GTM-5VHJ5WH';
+
+      beforeEach(() => {
+        jest.useFakeTimers();
+      });
+
+      afterEach(() => {
+        jest.clearAllTimers();
+        jest.useRealTimers();
+      });
+
+      it.each(['/', '/eventDashboard', '/register/event-1/page/page-1'])(
+        'loads Tag Manager right away on %s',
+        (pathname) => {
+          const page = loadPageAt(html, pathname);
+
+          expect(page.tagManagerScripts()).toEqual([liveTagManager]);
+          expect(page.tagManagerStarted()).toBe(true);
+          expect(jest.getTimerCount()).toBe(0);
+        },
+      );
+
+      // Only /auth/<token> holds a login token.
+      it.each(['/auth', '/authors', '/help/auth/token-123'])(
+        'does not wait on %s',
+        (pathname) => {
+          const page = loadPageAt(html, pathname);
+
+          expect(page.tagManagerScripts()).toEqual([liveTagManager]);
+          expect(jest.getTimerCount()).toBe(0);
+        },
+      );
+
+      it('loads nothing while the address is /auth/<token>', () => {
+        const page = loadPageAt(html, '/auth/token-123');
+
+        expect(page.tagManagerScripts()).toEqual([]);
+        expect(page.tagManagerStarted()).toBe(false);
+
+        jest.advanceTimersByTime(60 * 1000);
+
+        expect(page.tagManagerScripts()).toEqual([]);
+        expect(page.tagManagerStarted()).toBe(false);
+      });
+
+      it('loads Tag Manager once, soon after the address changes', () => {
+        const page = loadPageAt(html, '/auth/token-123');
+        jest.advanceTimersByTime(5 * 1000);
+
+        expect(page.tagManagerScripts()).toEqual([]);
+
+        page.location.pathname = '/eventDashboard';
+        jest.advanceTimersByTime(100);
+
+        expect(page.tagManagerScripts()).toEqual([liveTagManager]);
+        expect(page.tagManagerStarted()).toBe(true);
+
+        // It stops checking once Tag Manager has loaded.
+        expect(jest.getTimerCount()).toBe(0);
+
+        jest.advanceTimersByTime(60 * 1000);
+
+        expect(page.tagManagerScripts()).toEqual([liveTagManager]);
+      });
+
+      it('never puts the sign in landing address in a Tag Manager request', () => {
+        const page = loadPageAt(html, '/auth/token-123');
+        jest.advanceTimersByTime(1000);
+        page.location.pathname = '/';
+        jest.advanceTimersByTime(100);
+
+        expect(page.tagManagerScripts().join(' ')).not.toContain('token-123');
+      });
     });
   });
 });
